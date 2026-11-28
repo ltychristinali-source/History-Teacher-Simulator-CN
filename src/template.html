@@ -316,7 +316,7 @@ function brief(){
 }
 
 function optCard(o,type,name,checked,disabled,extra){
-  return '<label class="opt'+(checked?' on':'')+(disabled?' off':'')+'"><input type="'+type+'" name="'+name+'" data-'+extra.k+'="'+extra.v+'" value="'+extra.v+'"'+(checked?' checked':'')+(disabled?' disabled':'')+'><div style="flex:1"><div class="t">'+esc(o.name)+'</div><div class="d">'+esc(o.blurb)+'</div>'+fxChips(o.d)+(disabled?'<div class="warn">'+esc(o.needLabel||'')+'</div>':'')+'</div><div class="cost">'+costText(o)+'</div></label>';
+  return '<label class="opt'+(checked?' on':'')+(disabled?' off':'')+'"><input type="'+type+'" name="'+name+'" data-'+extra.k+'="'+extra.v+'" value="'+extra.v+'"'+(checked?' checked':'')+(disabled?' disabled':'')+'><div style="flex:1"><div class="t">'+esc(o.name)+'</div>'+(o.blurb?'<div class="d">'+esc(o.blurb)+'</div>':'')+fxChips(o.d)+(disabled?'<div class="warn">'+esc(o.needLabel||'')+'</div>':'')+'</div><div class="cost">'+costText(o)+'</div></label>';
 }
 
 const STEPS=['备课','课堂','课后','确认'];
@@ -355,11 +355,11 @@ function step2(){
 function step3(){
   const p=ui.plan,O=E.OPTIONS;
   let h='<div class="sectitle"><span class="n">4</span><h3>课后</h3></div><div class="eyebrow">作业</div>';
-  h+='<label class="opt'+(p.homework===null?' on':'')+'"><input type="radio" name="hw" data-hw="" value=""'+(p.homework===null?' checked':'')+'><div style="flex:1"><div class="t">不布置作业</div><div class="d">没有要批的。学生可以休息一下。</div></div></label>';
+  h+='<label class="opt'+(p.homework===null?' on':'')+'"><input type="radio" name="hw" data-hw="" value=""'+(p.homework===null?' checked':'')+'><div style="flex:1"><div class="t">不布置作业</div></div></label>';
   ['recall','sourceq','essay','project'].forEach(id=>{ h+=optCard(O[id],'radio','hw',p.homework===id,!E.allowed(id,p.prep),{k:'hw',v:id}); });
   if(p.homework&&O[p.homework].feedbackCost){
     h+='<div class="card"><div style="font-weight:700">你打算怎么批改？</div>'+
-      '<label class="opt'+(p.feedback==='answers'?' on':'')+'" style="margin-top:6px"><input type="radio" name="fb" data-fb="answers" value="answers"'+(p.feedback==='answers'?' checked':'')+'><div><div class="t">打分并附范文</div><div class="d">很快。</div></div></label>'+
+      '<label class="opt'+(p.feedback==='answers'?' on':'')+'" style="margin-top:6px"><input type="radio" name="fb" data-fb="answers" value="answers"'+(p.feedback==='answers'?' checked':'')+'><div><div class="t">打分并附范文</div></div></label>'+
       '<label class="opt'+(p.feedback==='comments'?' on':'')+'" style="margin-top:6px"><input type="radio" name="fb" data-fb="comments" value="comments"'+(p.feedback==='comments'?' checked':'')+'><div><div class="t">书面评语</div><div class="d">下周多 '+O[p.homework].feedbackCost+' 个批改时间块。</div></div></label></div>';
   }
   h+='<div class="eyebrow" style="margin-top:8px">评价</div>';
