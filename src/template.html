@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>历史教师模拟器</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700&family=ZCOOL+QingKe+HuangYou&family=ZCOOL+XiaoWei&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<style>
+/* 方向：实习教师的批改本。牛皮纸、藏青墨、红笔、一支荧光笔，钴蓝只用于主按钮。 */
+:root{
+  --paper:#f5efe3; --card:#fffaf0; --ink:#22304a; --ink2:#5b6479; --rule:#dcd2bb;
+  --pen:#d2452d; --hi:#ffd23f; --hi-ink:#3a2c00; --blue:#1f4fd8; --on-blue:#ffffff; --good:#2f7d4f; --bad:#d2452d; --warn:#8f6200;
+  --serif:'Noto Serif SC','Songti SC','STSong','SimSun',serif;
+  --sans:'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',system-ui,sans-serif;
+  --hand:'Ma Shan Zheng','Kaiti SC','STKaiti','KaiTi',cursive;
+  --xw:'ZCOOL XiaoWei','Noto Serif SC','Songti SC','STSong',serif;
+  --poster:'ZCOOL QingKe HuangYou','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#12161e; --card:#1a2030; --ink:#ece6d6; --ink2:#9aa3b5; --rule:#2c3548;
+    --pen:#ff8068; --hi:#ffd23f; --hi-ink:#3a2c00; --blue:#7ea2ff; --on-blue:#0d1530; --good:#5fcf8f; --bad:#ff8068; --warn:#e6b84d; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#12161e; --card:#1a2030; --ink:#ece6d6; --ink2:#9aa3b5; --rule:#2c3548;
+  --pen:#ff8068; --hi:#ffd23f; --hi-ink:#3a2c00; --blue:#7ea2ff; --on-blue:#0d1530; --good:#5fcf8f; --bad:#ff8068; --warn:#e6b84d; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--sans);
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,color-mix(in srgb,var(--rule) 45%,transparent) 31px,color-mix(in srgb,var(--rule) 45%,transparent) 32px);
+  background-attachment:local}
+.margin{position:fixed;top:0;bottom:0;left:10px;width:2px;background:var(--pen);opacity:.3;pointer-events:none}
+h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance}
+h1{font:700 clamp(2.1rem,8vw,3rem)/1.15 var(--serif);letter-spacing:.02em}
+h2{font:700 1.4rem/1.25 var(--sans)}
+h3{font:700 1.05rem/1.3 var(--sans)}
+p{margin:0 0 .7em}
+.hand{font-family:var(--hand);color:var(--pen);font-size:1.3rem;line-height:1.3}
+.small{font:400 .95rem/1.5 var(--xw);color:var(--ink2)}
+.act{font-family:var(--xw);font-weight:400}
+.eyebrow{font:600 .74rem/1 var(--sans);letter-spacing:.08em;color:var(--ink2)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px;margin:0 0 12px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+button{font:600 .95rem var(--sans);cursor:pointer;color:inherit}
+.btn{background:var(--blue);color:var(--on-blue);border:0;border-radius:8px;padding:12px 20px;min-height:46px}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.sm{padding:8px 14px;min-height:38px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* layout */
+.layout{max-width:720px;margin:0 auto;padding:0 16px 48px 26px}
+.layout.wide{max-width:760px}
+main{display:flex;flex-direction:column;gap:12px;padding-top:14px}
+.layout.has-side main.plan{padding-bottom:230px}
+.layout.has-side main{padding-bottom:40px}
+aside{display:contents}
+@media(min-width:980px){
+  .layout.has-side{max-width:1080px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start;padding-top:16px}
+  .layout.has-side main,.layout.has-side main.plan{order:1;padding-bottom:60px;padding-top:0}
+  aside{display:block;order:2;position:sticky;top:16px}
+}
+
+/* status */
+.dash{position:sticky;top:0;z-index:6;background:var(--paper);border-bottom:2px solid var(--ink);padding:8px 16px 8px 26px;margin:0 -16px 0 -26px;display:grid;grid-template-columns:repeat(4,1fr);gap:5px 12px}
+.dash-top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.dash-top b{font:700 .95rem var(--sans)}
+.grp,.meters{display:contents}
+.gt{display:none}
+.meter{font-size:.74rem;min-width:0}
+.meter .lab{display:flex;justify-content:space-between;gap:4px;font-weight:600}
+.meter .lab span:last-child{font-variant-numeric:tabular-nums;color:var(--ink2);font-weight:500;white-space:nowrap}
+.meter .sub{display:none}
+.track{height:7px;border:1.5px solid var(--ink);border-radius:3px;background:var(--card);overflow:hidden}
+.fill{height:100%;background:var(--hi);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.fill.low{background:var(--pen)}
+.track.unk{border-style:dashed;border-color:var(--ink2)}
+.dl{font-style:normal;font-weight:700;margin-left:4px;font-size:.7rem}
+.dl.up{color:var(--good)} .dl.dn{color:var(--bad)}
+@media(min-width:980px){
+  .dash{position:static;display:block;border:1.5px solid var(--ink);border-radius:10px;background:var(--card);padding:14px;margin:0 0 14px}
+  .dash-top{margin-bottom:8px}
+  .grp{display:block;margin-top:12px}
+  .gt{display:block;font:700 .72rem var(--sans);letter-spacing:.1em;color:var(--ink2);margin-bottom:6px}
+  .meters{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+  .meter{font-size:.82rem}
+  .meter .sub{display:inline;color:var(--ink2);font-weight:400;margin-left:4px}
+  .track{height:9px}
+}
+
+/* steps */
+.steps{display:flex;gap:6px}
+.steps button{flex:1;background:transparent;border:0;border-top:4px solid var(--rule);padding:6px 0 2px;text-align:left;color:var(--ink2);font:600 .8rem var(--sans)}
+.steps button.done{border-top-color:var(--ink);color:var(--ink)}
+.steps button.now{border-top-color:var(--blue);color:var(--blue)}
+.steps button:disabled{cursor:default}
+.sectitle{display:flex;align-items:baseline;gap:8px;margin:10px 0 2px}
+.sectitle .n{font:800 1.5rem var(--sans);color:var(--pen)}
+
+/* options */
+.opt{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1.5px solid var(--rule);border-radius:10px;padding:11px 12px;cursor:pointer;transition:border-color .15s}
+.opt input{margin-top:4px;accent-color:var(--blue);width:18px;height:18px;flex:none}
+.opt.on{border-color:var(--ink);box-shadow:inset 5px 0 0 var(--hi)}
+.opt.off{opacity:.5;cursor:not-allowed}
+.opt .t{font:400 1.12rem/1.35 var(--xw)}
+.opt .d{font:400 .92rem/1.45 var(--xw);color:var(--ink2)}
+.cost{margin-left:auto;font:600 .78rem var(--sans);white-space:nowrap;color:var(--ink2);padding-left:6px;text-align:right}
+.fxs{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.fx{font:600 .72rem var(--sans);padding:1px 7px;border-radius:99px;white-space:nowrap}
+.fx.up{background:color-mix(in srgb,var(--good) 15%,transparent);color:var(--good)}
+.fx.down{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+select{width:100%;font:400 1.08rem var(--xw);padding:11px;border:1.5px solid var(--ink);border-radius:8px;background:var(--card);color:var(--ink);min-height:46px}
+.slot .hd{font-weight:700;margin-bottom:4px}
+.warn{color:var(--warn);font-weight:600;font-size:.86rem}
+
+/* time blocks panel */
+.bud{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:2px solid var(--ink);padding:10px 16px calc(10px + env(safe-area-inset-bottom)) 26px;z-index:7}
+.bud-in{max-width:720px;margin:0 auto}
+.bud-hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;font-size:.88rem}
+.blocks{display:flex;gap:3px}
+.blocks .gap{width:8px;flex:none}
+.c{flex:1;height:20px;border-radius:4px;background:var(--rule);transition:background .25s,transform .25s}
+.c.fx0{background:var(--ink2)} .c.mk{background:#8d7bc4} .c.ev{background:#d9962a} .c.pr{background:var(--blue)} .c.lf{background:var(--hi)} .c.ot{background:var(--pen)}
+.legend{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:.72rem;margin:6px 0 8px}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;margin-right:4px;border-radius:2px;vertical-align:-1px;background:var(--rule)}
+.legend .fx0::before{background:var(--ink2)} .legend .mk::before{background:#8d7bc4} .legend .ev::before{background:#d9962a}
+.legend .pr::before{background:var(--blue)} .legend .lf::before{background:var(--hi)} .legend .ot::before{background:var(--pen)}
+.bud-nav{display:flex;gap:8px;align-items:center}
+.bud-nav .msg{flex:1;min-width:0;font-size:.8rem}
+@media(min-width:980px){
+  .bud{position:static;background:var(--card);border:1.5px solid var(--ink);border-radius:10px;padding:14px}
+  .bud-in{max-width:none}
+  .c{height:24px}
+  .bud-nav{flex-wrap:wrap}
+  .bud-nav .msg{flex-basis:100%;margin-bottom:6px}
+}
+
+/* lesson playback */
+.item{border-left:4px solid var(--ink);padding:2px 0 2px 12px;margin:0 0 6px;animation:rise .35s ease both}
+.item h3{font:400 1.2rem/1.3 var(--xw)}
+.item .tag{font:600 .72rem var(--sans);letter-spacing:.08em;color:var(--ink2)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.line{display:flex;gap:8px;align-items:flex-start;margin:6px 0}
+.line .mark{flex:none;width:18px;font-weight:700;font-size:.93rem}
+.line .tx{font-family:var(--hand);font-size:1.18rem;line-height:1.35}
+.line.good .mark{color:var(--good)} .line.bad .mark{color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.chip{font:600 .72rem var(--sans);padding:1px 7px;border-radius:5px}
+.chip.up{background:color-mix(in srgb,var(--good) 15%,transparent);color:var(--good)}
+.chip.down{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.signal{font-family:var(--hand);font-size:1.3rem;line-height:1.3;margin:2px 0;color:var(--blue)}
+.note{border:1.5px dashed var(--ink2);border-radius:8px;padding:10px 12px;margin:8px 0;font-size:.88rem}
+.tagpill{display:inline-block;background:var(--pen);color:#fff;font:700 .78rem var(--sans);padding:2px 10px;border-radius:4px;letter-spacing:.06em;transform:rotate(-2deg)}
+.fail{color:var(--bad)} .pass{color:var(--good)}
+table.crit{width:100%;border-collapse:collapse;font-size:.92rem}
+table.crit td{padding:7px 4px;border-bottom:1px solid var(--rule)}
+table.crit td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.rating{display:inline-block;border:2px solid var(--ink);padding:1px 9px;font:700 .85rem var(--sans);border-radius:4px}
+.classcard{width:100%;text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--ink);border-radius:10px;padding:14px;margin:0 0 12px;display:block;font-weight:400}
+.classcard h3{font-weight:700}
+.classcard:hover,.classcard.on{box-shadow:inset 5px 0 0 var(--hi)}
+.classcard.on{background:var(--paper)}
+
+/* report bubbles */
+.bub{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
+.av{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 .95rem var(--sans);color:#fff}
+.bt{background:var(--paper);border:1px solid var(--rule);border-radius:4px 14px 14px 14px;padding:8px 12px;min-width:0}
+.bt .who{display:block;font:600 .72rem var(--sans);letter-spacing:.06em;color:var(--ink2)}
+.bt .say{font-family:var(--hand);font-size:1.25rem;line-height:1.35}
+
+/* personality card */
+.pcard{position:relative;overflow:hidden;border-radius:26px;padding:24px 24px 22px;aspect-ratio:3/4;max-width:440px;width:100%;margin:0 auto;display:flex;flex-direction:column;border:3px solid currentColor}
+.pc-glyph{position:absolute;right:-8%;top:8%;font:400 clamp(280px,70vw,340px)/1 var(--poster);opacity:.12;pointer-events:none;user-select:none}
+.pc-top{display:flex;justify-content:space-between;align-items:center;font:600 .8rem var(--sans);position:relative}
+.pc-stamp{border:2px solid currentColor;border-radius:6px;padding:1px 9px;font-weight:800;transform:rotate(3deg)}
+.pc-is{font:400 1.5rem var(--poster);margin-top:auto;position:relative}
+.pc-name{font:400 clamp(3rem,15vw,4.6rem)/1.05 var(--poster);position:relative;word-break:keep-all}
+.pc-name.long{font-size:clamp(2rem,9vw,3rem)}
+.pc-sub{font:500 .92rem/1.5 var(--sans);margin-top:8px;position:relative}
+.pc-quote{font-family:var(--hand);font-size:1.2rem;line-height:1.35;margin-top:12px;position:relative}
+.pc-bars{margin-top:14px;position:relative;display:grid;gap:5px}
+.pc-bar{display:grid;grid-template-columns:7.6em 1fr 2.6em;gap:8px;align-items:center;font:600 .78rem var(--sans)}
+.pc-bar .tk{height:8px;border-radius:99px;background:color-mix(in srgb,currentColor 20%,transparent);overflow:hidden}
+.pc-bar .tk i{display:block;height:100%;background:currentColor;border-radius:99px}
+.pc-bar b{text-align:right;font-variant-numeric:tabular-nums}
+.pc-stats{display:flex;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:2px solid currentColor;font:700 .8rem var(--sans);position:relative}
+.pc-foot{margin-top:8px;font:500 .72rem var(--sans);opacity:.8;position:relative}
+
+.modal{position:fixed;inset:0;background:rgba(10,14,24,.72);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
+.mbox{background:var(--card);border-radius:14px;padding:14px;max-width:440px;width:100%;max-height:94vh;overflow:auto;text-align:center}
+.mbox img{width:100%;border-radius:10px;display:block}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="margin" aria-hidden="true"></div>
+<div id="app"></div>
+<script>
+/*ENGINE*/
+</script>
+<script>
+(function(){
+'use strict';
+const E=window.Engine, app=document.getElementById('app');
+const ORDER=['i','r','k','t','v'];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const r1=x=>Math.round(x*10)/10;
+const fmt=x=>r1(x).toFixed(1);
+const sgn=x=>(x>0?'+':'')+fmt(x);
+const PROMPTS={};
+/* 人格卡：中文名、英文名、背景大字、主题色（每种人格一个主色） */
+const TZ={
+  slacker:{zh:'摸鱼大师',en:'Clock-Out Champ',glyph:'摸',bg:'#38bdf8',fg:'#04283a'},
+  idol:{zh:'偶像练习生',en:'Pupil Magnet',glyph:'偶',bg:'#ff5fa2',fg:'#3d0720'},
+  grinder:{zh:'卷王',en:'Grindset Goblin',glyph:'卷',bg:'#ff8a1f',fg:'#3d2000'},
+  artiste:{zh:'教学艺术家',en:'Pinterest Teacher',glyph:'艺',bg:'#9b7bff',fg:'#1d0f55'},
+  textbook:{zh:'课本搬运工',en:'Human PowerPoint',glyph:'搬',bg:'#7c8ba1',fg:'#101820'},
+  hex:{zh:'六边形战士',en:'Built Different',glyph:'六',bg:'#19c99a',fg:'#02332a'},
+  out:{zh:'特殊结局（累垮）',en:'Out of Battery',glyph:'垮',bg:'#3b4252',fg:'#e8ecf4'}
+};
+
+let ui={screen:'title',S:null,plan:null,rep:null,copied:false,pick:{size:null,trait:null},step:1,maxStep:1,msg:null,play:1,shown:{},_ns:{},modal:null};
+const SAVE_KEY='history-teacher-sim-save-v2';
+function loadSave(){ try{ const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); return d&&d.S&&d.screen&&d.screen!=='title'?d:null; }catch(e){ return null; } }
+function writeSave(){ try{ if(ui.S&&ui.screen!=='title') localStorage.setItem(SAVE_KEY,JSON.stringify({screen:ui.screen,S:ui.S,plan:ui.plan,rep:ui.rep,step:ui.step,maxStep:ui.maxStep})); }catch(e){} }
+function clearSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
+function newPlan(){return {prep:[],opening:null,slots:[null,null,null],homework:null,feedback:'answers',post:null};}
+
+/* ---------- small views ---------- */
+function meter(key,label,val,o){
+  o=o||{};
+  if(val==null) return '<div class="meter"><div class="lab"><span>'+label+'</span><span>?</span></div><div class="track unk"></div></div>';
+  const prev=ui.shown[key], d=prev!=null?r1(val-prev):0, from=prev!=null?prev:val;
+  ui._ns[key]=val;
+  const low=o.low&&val<=2.5;
+  return '<div class="meter"><div class="lab"><span>'+label+(o.sub?'<span class="sub">'+o.sub+'</span>':'')+'</span><span>'+(o.approx?'~':'')+fmt(val)+(Math.abs(d)>=0.1?'<em class="dl '+(d>0?'up':'dn')+'">'+sgn(d)+'</em>':'')+'</span></div><div class="track" role="img" aria-label="'+label+' '+fmt(val)+'（满分 10）"><div class="fill'+(low?' low':'')+'" style="width:'+Math.max(2,from*10)+'%" data-to="'+Math.max(2,val*10)+'"></div></div></div>';
+}
+function bar(label,val){
+  return '<div class="meter"><div class="lab"><span>'+label+'</span><span>'+fmt(val)+'</span></div><div class="track"><div class="fill" style="width:'+Math.max(2,val*10)+'%"></div></div></div>';
+}
+function dash(){
+  const S=ui.S; if(!S) return '';
+  const wk=E.WEEKS[S.week-1];
+  let h='<div class="dash"><div class="dash-top"><b>第 '+S.week+' 周 · '+esc(wk.title)+'</b><span class="small">'+esc(E.className(S))+'</span></div>';
+  h+='<div class="grp"><div class="gt">班级</div><div class="meters">'+meter('i',E.LABEL.i,S.cls.i)+meter('r',E.LABEL.r,S.cls.r);
+  ['k','t','v'].forEach(v=>{const kn=S.known[v]; h+=kn?meter(v,E.LABEL[v],kn.val,{approx:!kn.exact,sub:'第'+kn.week+'周'}):meter(v,E.LABEL[v],null);});
+  h+='</div></div><div class="grp"><div class="gt">你</div><div class="meters">'+meter('energy','精力',S.res.energy,{low:true})+meter('passion','热情',S.res.passion,{low:true})+'</div></div></div>';
+  return h;
+}
+function chips(d){
+  const c=ORDER.filter(v=>d&&d[v]).map(v=>'<span class="chip '+(d[v]>0?'up':'down')+'">'+sgn(d[v])+' '+E.LABEL[v]+'</span>');
+  return c.length?'<div class="chips">'+c.join('')+'</div>':'';
+}
+function fxChips(d){
+  const c=ORDER.filter(v=>d&&d[v]).map(v=>'<span class="fx '+(d[v]>0?'up':'down')+'">'+E.LABEL[v]+' '+(d[v]>0?'▲'.repeat(Math.min(3,Math.round(d[v]))):'▼'.repeat(Math.min(3,Math.round(-d[v]))))+'</span>');
+  return c.length?'<div class="fxs">'+c.join('')+'</div>':'';
+}
+function costText(o){
+  const a=[]; if(o.prep) a.push('备课 '+o.prep); if(o.energy>=1) a.push('累人'); if(o.mark) a.push('批改 '+o.mark);
+  return a.join(' · ');
+}
+
+/* ---------- screens ---------- */
+function title(){
+  const pk=ui.pick;
+  let h='<h1>历史教师模拟器</h1>';
+  h+='<p style="font-size:1.15rem;margin-top:4px"><b>Hi！欢迎来到纳尼中学。</b></p>';
+  h+='<p>在接下来的四周时间中，你作为纳尼中学的一名实习历史教师，需要完成关于哥伦布大交换（Columbian Exchange）的单元教学。</p>';
+  h+='<p>你将自由选择如何备课、如何授课，以及课后布置哪些作业与考核。每一种教学活动都将影响到学生的兴趣、融洽度、知识与思维。</p>';
+  h+='<p>想要完成转正，你需要确保自己教学成果达标（学生到最后需要 <b>知识 ≥ '+E.FLOOR.k+'</b> 且 <b>历史思维 ≥ '+E.FLOOR.t+'</b>）并存活。</p>';
+  h+='<p>最终，你将收获一份由实习导师（mentor）与班级学生共同完成的实习报告，报告中将展示你的教师人格——你是卷王？摸鱼者？教学艺术家？还是偶像练习生？准备开始吧！</p>';
+  const sv=loadSave();
+  if(sv){ const sc=sv.S, wk=E.WEEKS[sc.week-1]; h+='<div class="card" style="border-color:var(--ink)"><div class="eyebrow">已保存的实习</div><p style="margin:4px 0 10px">'+(sc.finished?'已结束 · ':'')+esc(E.className(sc))+' · 第 '+sc.week+' 周 / 共 4 周 · '+esc(wk.title)+'</p><div class="row"><button class="btn" data-act="continue">继续</button><button class="btn ghost" data-act="discard">放弃存档</button></div></div>'; }
+  h+='<h2 style="margin-top:6px">请选择你的授课班级</h2>';
+  h+='<div class="eyebrow">班级规模</div><div class="row" style="flex-wrap:nowrap;align-items:stretch">';
+  [[15,'小班。每个学生的一举一动你都看得到，也都得开口。'],[30,'大班。热闹，但容易失控，批改的作业也多。']].forEach(x=>{
+    h+='<button class="classcard'+(pk.size===x[0]?' on':'')+'" style="margin:0;flex:1;min-width:0" data-act="pickSize" data-v="'+x[0]+'"><h3 style="margin:0 0 4px">'+x[0]+' 人</h3><p class="small" style="margin:0">'+x[1]+'</p></button>';
+  });
+  h+='</div><div class="eyebrow">学生特点</div>';
+  Object.keys(E.CLASSES).forEach(id=>{
+    const c=E.CLASSES[id];
+    h+='<button class="classcard'+(pk.trait===id?' on':'')+'" style="margin:0" data-act="pickTrait" data-v="'+id+'"><h3 style="margin:0 0 4px">'+esc(c.name)+'</h3><p style="margin:0">'+esc(c.blurb)+'</p></button>';
+  });
+  const ok=pk.size&&pk.trait;
+  h+='<button class="btn" data-act="start"'+(ok?'':' disabled')+'>开始实习</button>'+(ok?'':'<div class="small">请先选择班级规模和学生特点。</div>');
+  return {main:h,cls:'wide'};
+}
+
+function brief(){
+  const S=ui.S, wk=E.WEEKS[S.week-1];
+  let h='<div><div class="eyebrow">第 '+S.week+' 课</div><h2>'+esc(wk.title)+'</h2><div class="small">'+esc(wk.sub)+'</div></div>';
+  h+='<div class="card"><p style="margin:0">'+esc(wk.brief)+'</p></div>';
+  if(S.carry.marking>0) h+='<div class="card"><b>上周留下的批改：'+fmt(S.carry.marking)+' 个时间块。</b> <span class="small">这些会从本周的时间里扣除。</span></div>';
+  if(S.weekEvents.length){
+    S.weekEvents.forEach(id=>{
+      const e=E.EVENTS[id], chosen=S.eventChoices[id];
+      h+='<div class="card"><span class="tagpill">'+esc(e.tag)+'</span><h3 style="margin:8px 0 6px">'+esc(e.title)+'</h3><p>'+esc(e.text)+'</p>';
+      if(e.options.length===1) h+='<div class="small">'+(e.options[0].blocks?('占用 '+e.options[0].blocks+' 个时间块。'):'不占时间。')+'</div>'+(e.mandatory?'<div class="small"><b>必须执行。</b> '+esc(e.options[0].label)+'。</div>':'');
+      else e.options.forEach(o=>{
+        h+='<label class="opt'+(chosen===o.id?' on':'')+'" style="margin-top:6px"><input type="radio" name="ev-'+id+'" data-ev="'+id+'" value="'+o.id+'"'+(chosen===o.id?' checked':'')+'><div><div class="t">'+esc(o.label)+'</div><div class="d">'+(o.blocks?o.blocks+' 个时间块':'不占时间')+'</div></div></label>';
+      });
+      h+='</div>';
+    });
+  }
+  const ready=S.weekEvents.every(id=>S.eventChoices[id]);
+  h+='<button class="btn" data-act="toplan"'+(ready?'':' disabled')+'>设计这节课</button>'+(ready?'':'<div class="small">请先回应上面的每一项。</div>');
+  return {main:h,side:dash()};
+}
+
+function optCard(o,type,name,checked,disabled,extra){
+  return '<label class="opt'+(checked?' on':'')+(disabled?' off':'')+'"><input type="'+type+'" name="'+name+'" data-'+extra.k+'="'+extra.v+'" value="'+extra.v+'"'+(checked?' checked':'')+(disabled?' disabled':'')+'><div style="flex:1"><div class="t">'+esc(o.name)+'</div><div class="d">'+esc(o.blurb)+'</div>'+fxChips(o.d)+(disabled?'<div class="warn">'+esc(o.needLabel||'')+'</div>':'')+'</div><div class="cost">'+costText(o)+'</div></label>';
+}
+
+const STEPS=['备课','课堂','课后','确认'];
+function stepsBar(){
+  return '<div class="steps">'+STEPS.map((n,i)=>{const k=i+1; const cls=k===ui.step?'now':(k<ui.step||k<=ui.maxStep?'done':''); return '<button class="'+cls+'" data-act="gostep" data-v="'+k+'"'+(k>ui.maxStep?' disabled':'')+'>'+k+' '+n+'</button>';}).join('')+'</div>';
+}
+function planHead(){
+  const S=ui.S, wk=E.WEEKS[S.week-1];
+  return '<div><div class="eyebrow">第 '+S.week+' 课</div><h2>'+esc(wk.title)+'</h2></div>'+stepsBar();
+}
+function step1(){
+  const p=ui.plan;
+  let h='<div class="sectitle"><span class="n">1</span><h3>备课</h3></div><div class="small">可多选。每一项都会占用你这一周的时间块。</div>';
+  Object.keys(E.ASSETS).forEach(id=>{
+    const a=E.ASSETS[id], on=p.prep.indexOf(id)>=0;
+    h+='<label class="opt'+(on?' on':'')+'"><input type="checkbox" data-asset="'+id+'"'+(on?' checked':'')+'><div style="flex:1"><div class="t">'+esc(a.name)+'</div></div><div class="cost">'+a.cost+' 个时间块</div></label>';
+  });
+  return h;
+}
+function step2(){
+  const S=ui.S,p=ui.plan,O=E.OPTIONS;
+  let h='<div class="sectitle"><span class="n">2</span><h3>开场</h3></div>';
+  ['question','story','straight'].forEach(id=>{ h+=optCard(Object.assign({},O[id],{blurb:E.openingText(S.week,id)}),'radio','opening',p.opening===id,false,{k:'opening',v:id}); });
+  h+='<div class="sectitle"><span class="n">3</span><h3>课堂环节</h3></div><div class="small">同一件事做两次，效果会减弱。</div>';
+  for(let i=0;i<3;i++){
+    const cur=p.slots[i];
+    let sel='<option value="">请选择…</option><optgroup label="课堂活动">';
+    E.SLOT_IDS.filter(id=>!O[id].assess).forEach(id=>{ const ok=E.allowed(id,p.prep); sel+='<option value="'+id+'"'+(cur===id?' selected':'')+(ok?'':' disabled')+'>'+esc(O[id].name)+(ok?'':'（'+O[id].needShort+'）')+'</option>'; });
+    sel+='</optgroup><optgroup label="课堂检查">';
+    E.SLOT_IDS.filter(id=>O[id].assess).forEach(id=>{ sel+='<option value="'+id+'"'+(cur===id?' selected':'')+'>'+esc(O[id].name)+'</option>'; });
+    sel+='</optgroup>';
+    h+='<div class="slot"><div class="hd">环节 '+(i+1)+'</div><select data-slot="'+i+'" aria-label="环节 '+(i+1)+'">'+sel+'</select>'+(cur?'<div class="small" style="margin-top:4px">'+esc(O[cur].blurb)+'</div>'+fxChips(O[cur].d)+(costText(O[cur])?'<div class="small" style="margin-top:3px">'+costText(O[cur])+'</div>':''):'')+'</div>';
+  }
+  return h;
+}
+function step3(){
+  const p=ui.plan,O=E.OPTIONS;
+  let h='<div class="sectitle"><span class="n">4</span><h3>课后</h3></div><div class="eyebrow">作业</div>';
+  h+='<label class="opt'+(p.homework===null?' on':'')+'"><input type="radio" name="hw" data-hw="" value=""'+(p.homework===null?' checked':'')+'><div style="flex:1"><div class="t">不布置作业</div><div class="d">没有要批的。学生可以休息一下。</div></div></label>';
+  ['recall','sourceq','essay','project'].forEach(id=>{ h+=optCard(O[id],'radio','hw',p.homework===id,!E.allowed(id,p.prep),{k:'hw',v:id}); });
+  if(p.homework&&O[p.homework].feedbackCost){
+    h+='<div class="card"><div style="font-weight:700">你打算怎么批改？</div>'+
+      '<label class="opt'+(p.feedback==='answers'?' on':'')+'" style="margin-top:6px"><input type="radio" name="fb" data-fb="answers" value="answers"'+(p.feedback==='answers'?' checked':'')+'><div><div class="t">打分并附范文</div><div class="d">很快。</div></div></label>'+
+      '<label class="opt'+(p.feedback==='comments'?' on':'')+'" style="margin-top:6px"><input type="radio" name="fb" data-fb="comments" value="comments"'+(p.feedback==='comments'?' checked':'')+'><div><div class="t">书面评语</div><div class="d">下周多 '+O[p.homework].feedbackCost+' 个批改时间块。</div></div></label></div>';
+  }
+  h+='<div class="eyebrow" style="margin-top:8px">评价</div>';
+  h+='<label class="opt'+(!p.post?' on':'')+'"><input type="radio" name="post" data-post="" value=""'+(!p.post?' checked':'')+'><div style="flex:1"><div class="t">不安排</div></div></label>';
+  ['essay_test','exam'].forEach(id=>{ h+=optCard(O[id],'radio','post',p.post===id,false,{k:'post',v:id}); });
+  return h;
+}
+function step4(){
+  const S=ui.S,p=ui.plan,O=E.OPTIONS,v=E.validate(S,p),b=v.budget;
+  const row=(k,t)=>'<div class="line"><span class="mark">▸</span><div><b>'+k+'</b>　<span class="act">'+t+'</span></div></div>';
+  let h='<div class="sectitle"><span class="n">5</span><h3>确认教案</h3></div><div class="card">';
+  h+=row('备课',p.prep.length?p.prep.map(a=>esc(E.ASSETS[a].name)).join('；'):'无');
+  h+=row('开场',p.opening?esc(O[p.opening].name):'未选');
+  p.slots.forEach((s,i)=>{ h+=row('环节 '+(i+1),s?esc(O[s].name):'未选'); });
+  h+=row('作业',p.homework?esc(O[p.homework].name)+(O[p.homework].feedbackCost?'（'+(p.feedback==='comments'?'书面评语':'打分并附范文')+'）':''):'无');
+  h+=row('评价',p.post?esc(O[p.post].name):'无');
+  h+='</div><div class="card"><div class="line"><span class="mark">▸</span><div>备课 <b>'+fmt(b.prep)+'</b> 块 / 可用 '+fmt(b.free)+' 块 · 生活 <b>'+fmt(b.life)+'</b> 块'+(b.overtime?' · <span class="fail"><b>加班 '+fmt(b.overtime)+' 块</b></span>':'')+'</div></div>';
+  h+='<div class="small">下周批改：'+fmt(b.markNext)+' 个时间块。</div></div>';
+  if(!v.ok) h+='<div class="warn">'+esc(v.errs[0])+'</div>';
+  return h;
+}
+function blocksBar(b){
+  const segs=[['fx0',b.lesson+b.admin],['mk',b.marking],['ev',b.events],['pr',Math.min(b.prep,b.free)],['lf',b.life]];
+  const cells=[];
+  for(let i=0;i<14;i++){ const mid=i+0.5; let acc=0,cls='lf'; for(const s of segs){ if(mid<acc+s[1]){cls=s[0];break;} acc+=s[1]; } cells.push(cls); }
+  let h='<div class="blocks" role="img" aria-label="本周 14 个时间块">'+cells.map(c=>'<i class="c '+c+'"></i>').join('');
+  const ot=Math.ceil(b.overtime-1e-9); if(ot>0){ h+='<i class="gap"></i>'; for(let i=0;i<ot;i++) h+='<i class="c ot"></i>'; }
+  return h+'</div>';
+}
+function budPanel(){
+  const S=ui.S,p=ui.plan,v=E.validate(S,p),b=v.budget;
+  let h='<div class="bud"><div class="bud-in"><div class="bud-hd"><b>本周时间块</b><span class="small">生活 '+fmt(b.life)+' 块'+(b.overtime?' · 加班 '+fmt(b.overtime)+' 块':'')+'</span></div>'+blocksBar(b);
+  h+='<div class="legend"><span class="fx0">上课与行政 '+fmt(b.lesson+b.admin)+'</span>'+(b.marking?'<span class="mk">批改 '+fmt(b.marking)+'</span>':'')+(b.events?'<span class="ev">突发 '+fmt(b.events)+'</span>':'')+'<span class="pr">备课 '+fmt(b.prep)+'</span><span class="lf">生活 '+fmt(b.life)+'</span>'+(b.overtime?'<span class="ot">加班 '+fmt(b.overtime)+'</span>':'')+'</div>';
+  const msg=ui.msg?'<span class="warn">'+esc(ui.msg)+'</span>':(b.overtime>0?'<span class="warn">加班会消耗精力和热情。</span>':'<span class="small">下周批改：'+fmt(b.markNext)+' 个时间块。</span>');
+  h+='<div class="bud-nav"><div class="msg">'+msg+'</div>'+(ui.step>1?'<button class="btn ghost" data-act="prev">上一步</button>':'')+(ui.step<4?'<button class="btn" data-act="next">下一步</button>':'<button class="btn" data-act="teach">开讲</button>')+'</div></div></div>';
+  return h;
+}
+function plan(){
+  const body=[null,step1,step2,step3,step4][ui.step]();
+  return {main:planHead()+body,side:dash()+budPanel(),pad:'plan'};
+}
+
+function lessonSteps(){
+  const rep=ui.rep, st=[];
+  const tags={opening:'开场',slot:'环节',homework:'作业',post:'评价',gamble:'意外',prep:'备课'}; let slotN=0;
+  const lines=ls=>ls.map(l=>'<div class="line '+l.tone+'"><span class="mark">'+(l.tone==='good'?'✓':l.tone==='bad'?'✗':'·')+'</span><div><span class="tx">'+esc(l.text)+'</span>'+chips(l.d)+'</div></div>').join('');
+  if(rep.eventLines.length||rep.unpreparedHit){
+    let h='<div class="item"><div class="tag">本周学校里</div>';
+    rep.eventLines.forEach(e=>{ h+='<div class="line"><span class="mark">•</span><div><b>'+esc(e.title)+'。</b> <span class="tx">'+esc(e.result)+'</span>'+chips(e.d)+'</div></div>'; });
+    if(rep.unpreparedHit) h+='<div class="line bad"><span class="mark">✗</span><div><span class="tx">你没做任何准备就走进了教室。学生都注意到了。</span>'+chips({r:-1})+'</div></div>';
+    st.push(h+'</div>');
+  }
+  rep.items.forEach(it=>{
+    const tag=it.cat==='slot'?'环节 '+(++slotN):tags[it.cat];
+    st.push('<div class="item"><div class="tag">'+tag+(it.repeated?' · 重复，效果减弱':'')+'</div><h3>'+esc(it.name)+'</h3>'+chips(it.base)+lines(it.lines)+'</div>');
+  });
+  if(rep.presentBonus) st.push('<div class="item"><div class="tag">上周的项目</div><div class="line good"><span class="mark">✓</span><div><span class="tx">学生展示了他们的项目，教室气氛热了起来。</span>'+chips({r:rep.presentBonus})+'</div></div></div>');
+  let last='';
+  if(rep.signals.length) last+='<div class="card"><div class="eyebrow">你在教室里注意到</div>'+rep.signals.map(s=>'<div class="signal">'+esc(s)+'</div>').join('')+'</div>';
+  if(rep.reveals.length) last+='<div class="card"><div class="eyebrow">你的检查显示</div>'+rep.reveals.map(r=>'<div class="line"><span class="mark">▸</span><div>'+E.LABEL[r.v]+'：<b>'+(r.exact?'':'约 ')+fmt(r.val)+'</b> / 10'+(r.exact?'':' <span class="small">（粗略判断）</span>')+'</div></div>').join('')+'</div>';
+  if(last) st.push(last);
+  return st;
+}
+function lessonView(){
+  const S=ui.S, wk=E.WEEKS[S.week-1], st=lessonSteps(), n=st.length, k=Math.min(ui.play,n);
+  let h='<div><div class="eyebrow">第 '+S.week+' 课 · 发生了什么</div><h2>'+esc(wk.title)+'</h2></div>';
+  h+=st.slice(0,k).join('');
+  if(k<n) h+='<div class="row"><button class="btn" data-act="playnext">下一步（'+k+' / '+n+'）</button><button class="btn ghost" data-act="playall">全部展开</button></div>';
+  else h+='<button class="btn" data-act="tosummary">回顾这一周</button>';
+  return {main:h,side:dash()};
+}
+
+function summary(){
+  const S=ui.S, rep=ui.rep, bef=rep.before, aft=rep.after;
+  let h='<div><div class="eyebrow">第 '+S.week+' 周结束</div><h2>这一周怎么样</h2></div>';
+  h+='<div class="card"><div class="eyebrow">你能看到的班级状态</div>';
+  ['i','r'].forEach(v=>{ const d=aft[v]-bef[v]; h+='<div class="line"><span class="mark">▸</span><div>'+E.LABEL[v]+'：'+fmt(bef[v])+' → <b>'+fmt(aft[v])+'</b> '+chips({[v]:r1(d)})+'</div></div>'; });
+  h+='<div class="small">知识、思维和现实关联也变化了。你只能知道检查所显示的部分。</div></div>';
+  h+='<div class="card"><div class="eyebrow">你自己</div>'+
+    '<div class="line"><span class="mark">▸</span><div>精力 <b>'+fmt(rep.res.energy)+'</b>（'+sgn(rep.resDelta.energy)+'）</div></div>'+
+    '<div class="line"><span class="mark">▸</span><div>热情 <b>'+fmt(rep.res.passion)+'</b>（'+sgn(rep.resDelta.passion)+'）</div></div>'+
+    '<div class="line"><span class="mark">▸</span><div>技能 <b>'+fmt(rep.res.skill)+'</b>（'+sgn(rep.resDelta.skill)+'）</div></div>'+
+    '<div class="small">本周生活时间块：'+fmt(rep.budget.life)+(rep.budget.overtime?' · 加班：'+fmt(rep.budget.overtime):'')+'</div></div>';
+  if(rep.burnout){ h+='<div class="card" style="border-color:var(--pen)"><h3 class="fail">实习到此结束</h3><p>'+(rep.burnout==='energy'?'你的精力耗尽了。':'你失去了对教学的热情。')+'导师让你回家休息。这在真实的教师身上也会发生，而且在入职头几年发生得太频繁了。</p></div>'; }
+  const last=(S.week>=4||S.burnout);
+  h+='<button class="btn" data-act="nextweek">'+(last?'查看实习评定':'进入第 '+(S.week+1)+' 周')+'</button>';
+  return {main:h,side:dash()};
+}
+
+function bub(av,color,who,text){ return '<div class="bub"><span class="av" style="background:'+color+'">'+av+'</span><div class="bt"><span class="who">'+esc(who)+'</span><div class="say">'+esc(text)+'</div></div></div>'; }
+
+function pcard(R,S){
+  const k=R.head.key, z=TZ[k], T=E.TYPES[k];
+  const status=R.status==='passed'?'通过':R.status==='ended'?'未完成':'尚未通过';
+  let h='<div class="pcard" id="pcard" style="background:'+z.bg+';color:'+z.fg+'"><div class="pc-glyph" aria-hidden="true">'+z.glyph+'</div>';
+  h+='<div class="pc-top"><span>历史教师模拟器 · 实习报告</span><span class="pc-stamp">'+status+'</span></div>';
+  h+='<div class="pc-is">你是：</div><div class="pc-name'+(z.zh.length>6?' long':'')+'">'+esc(z.zh)+'</div>';
+  h+='<div class="pc-sub">'+esc(z.en)+'。'+esc(T.tag)+'</div>';
+  h+='<div class="pc-quote">“'+esc(R.mentor[0])+'”</div>';
+  h+='<div class="pc-bars">'+R.blend.map(b=>'<div class="pc-bar"><span>'+esc(TZ[b.key].zh)+'</span><span class="tk"><i style="width:'+Math.max(3,b.pct)+'%"></i></span><b>'+b.pct+'%</b></div>').join('')+'</div>';
+  h+='<div class="pc-stats"><span>知识 '+fmt(S.cls.k)+'</span><span>思维 '+fmt(S.cls.t)+'</span><span>兴趣 '+fmt(S.cls.i)+'</span><span>融洽度 '+fmt(S.cls.r)+'</span></div>';
+  h+='<div class="pc-foot">纳尼中学 · '+esc(E.className(S))+'</div></div>';
+  return h;
+}
+
+function final(){
+  const S=ui.S, R=E.report(S);
+  let h='<div class="eyebrow">实习报告 · '+esc(E.className(S))+'</div>';
+  h+=pcard(R,S);
+  h+='<div class="row" style="justify-content:center"><button class="btn" data-act="saveimg">保存成图片</button><button class="btn ghost" data-act="copy">'+(ui.copied?'已复制':'复制文字结果')+'</button></div>';
+  h+='<div class="card"><div class="eyebrow">及格线</div><table class="crit"><tbody>'+R.rows.map(r=>'<tr><td>'+(r.ok?'✓':'✗')+' '+esc(r.label)+'</td><td>'+fmt(r.actual)+' / '+r.target+'</td></tr>').join('')+'<tr><td>'+(S.burnout?'✗':'✓')+' 还站得住（精力和热情都高于零）</td><td>'+fmt(S.res.energy)+' · '+fmt(S.res.passion)+'</td></tr></tbody></table></div>';
+  h+='<h2 style="margin-top:8px">他们怎么评价你</h2>';
+  h+='<div class="card"><div class="row between"><div class="eyebrow">你的导师</div><span class="rating">'+esc(R.rating)+'</span></div>'+bub('导','var(--blue)','实习导师（mentor）',R.mentor[0])+R.mentor.slice(1).map(m=>'<div class="line"><span class="mark">▸</span><div>'+esc(m)+'</div></div>').join('')+'</div>';
+  const av=[['活','#d2452d'],['静','#2f7d4f'],['追','#8d7bc4']];
+  h+='<div class="card"><div class="eyebrow">你的学生</div>'+R.pupils.map((p,i)=>bub(av[i][0],av[i][1],p.who,p.text)).join('')+'</div>';
+  h+='<div class="card"><div class="eyebrow">你的同事</div>'+R.colleagues.map((c,i)=>i===0?bub('同','#d9962a','在教师办公室',c):'<div class="line"><span class="mark">▸</span><div>'+esc(c)+'</div></div>').join('')+'</div>';
+  h+='<div class="note"><b>你的盲点。</b> '+esc(R.blind)+'</div>';
+  h+='<div class="card"><div class="eyebrow">班级的真实状态</div><div class="meters" style="display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin-top:8px">'+E.VARS.map(v=>bar(E.LABEL[v],S.cls[v])).join('')+'</div><div class="small" style="margin-top:6px">这些是真实数值。实习期间，你只能看到其中一部分。</div></div>';
+  h+='<h2 style="margin-top:8px">你的四周</h2>';
+  S.history.forEach(rep=>{
+    const wk=E.WEEKS[rep.week-1], pl=rep.plan;
+    const names=[pl.opening].concat(pl.slots).filter(Boolean).map(id=>E.OPTIONS[id].name);
+    const best=[],worst=[];
+    rep.items.forEach(it=>it.lines.forEach(l=>{ if(l.tone==='good') best.push(l.text); if(l.tone==='bad') worst.push(l.text); }));
+    h+='<div class="card"><div class="eyebrow">第 '+rep.week+' 周 · '+esc(wk.title)+'</div><p style="margin:4px 0">'+'<span class="act">'+names.map(esc).join(' → ')+(pl.homework?' · 作业：'+esc(E.OPTIONS[pl.homework].name):'')+(pl.post?' · '+esc(E.OPTIONS[pl.post].name):'')+'</span>'+'</p>'+
+      '<div class="small">备课：'+(pl.prep.length?pl.prep.map(a=>esc(E.ASSETS[a].name)).join('；'):'无')+'</div>'+
+      '<div class="small">生活 '+fmt(rep.budget.life)+' · 加班 '+fmt(rep.budget.overtime)+'</div>'+
+      (best.length?'<div class="line good" style="margin-top:6px"><span class="mark">✓</span><div><span class="tx">'+esc(best[0])+'</span></div></div>':'')+
+      (worst.length?'<div class="line bad"><span class="mark">✗</span><div><span class="tx">'+esc(worst[0])+'</span></div></div>':'')+'</div>';
+  });
+  const keys=Object.keys(S.notes).filter(k=>E.NOTES[k]);
+  if(keys.length){
+    h+='<h2 style="margin-top:8px">研究怎么说</h2><div class="small">下面每一条，都在你的实习中出现过。</div>';
+    keys.forEach(k=>{ h+='<div class="note">'+esc(E.NOTES[k])+'<div class="small" style="margin-top:4px">出现在第 '+Array.from(new Set(S.notes[k])).join('、')+' 周</div></div>'; });
+  }
+  h+='<div class="row"><button class="btn" data-act="again">换个班再来一次</button></div>';
+  return {main:h,cls:'wide'};
+}
+
+function modal(){
+  if(!ui.modal) return '';
+  return '<div class="modal" data-act="closemodal"><div class="mbox" onclick="event.stopPropagation()"><img src="'+ui.modal+'" alt="人格卡"><p class="small" style="margin:10px 0">手机上长按图片保存；电脑上可点下方下载。</p><div class="row" style="justify-content:center"><a class="btn" download="历史教师模拟器-人格卡.png" href="'+ui.modal+'">下载图片</a><button class="btn ghost" data-act="closemodal">关闭</button></div></div></div>';
+}
+
+function view(){
+  switch(ui.screen){
+    case 'title': return title();
+    case 'brief': return brief();
+    case 'plan': return plan();
+    case 'lesson': return lessonView();
+    case 'summary': return summary();
+    case 'final': return final();
+  }
+}
+function render(top){
+  writeSave(); const y=window.scrollY; ui._ns={};
+  const v=view();
+  app.innerHTML='<div class="layout'+(v.side?' has-side':'')+(v.cls?' '+v.cls:'')+'">'+(v.side?'<aside>'+v.side+'</aside>':'')+'<main class="'+(v.pad||'')+'">'+v.main+'</main></div>'+modal();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ app.querySelectorAll('.fill[data-to]').forEach(f=>{ f.style.width=f.getAttribute('data-to')+'%'; }); }));
+  Object.assign(ui.shown,ui._ns);
+  window.scrollTo(0,top?0:y);
+}
+
+/* ---------- save as image ---------- */
+function wrapText(x,text,maxW){ const out=[]; let cur=''; for(const ch of text){ if(cur&&x.measureText(cur+ch).width>maxW&&'。，！？、）”；：'.indexOf(ch)<0){ out.push(cur); cur=ch; } else cur+=ch; } if(cur) out.push(cur); return out; }
+async function makeImage(){
+  const S=ui.S, R=E.report(S), k=R.head.key, z=TZ[k], T=E.TYPES[k];
+  try{ await Promise.all([document.fonts.load("200px 'ZCOOL QingKe HuangYou'"),document.fonts.load("500 32px 'Noto Sans SC'"),document.fonts.load("800 32px 'Noto Sans SC'"),document.fonts.load("40px 'Ma Shan Zheng'")]); }catch(e){}
+  const W=1080,H=1440,c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+  const SANS="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif", POS="'ZCOOL QingKe HuangYou','Noto Sans SC','PingFang SC',sans-serif", HAND="'Ma Shan Zheng','Kaiti SC','KaiTi',cursive";
+  x.fillStyle=z.bg; x.fillRect(0,0,W,H); x.fillStyle=z.fg; x.strokeStyle=z.fg;
+  x.globalAlpha=.12; x.font='820px '+POS; x.textAlign='right'; x.textBaseline='alphabetic'; x.fillText(z.glyph,W+60,900); x.globalAlpha=1;
+  x.lineWidth=10; x.strokeRect(5,5,W-10,H-10);
+  x.textAlign='left';
+  x.font='600 32px '+SANS; x.fillText('历史教师模拟器 · 实习报告',70,120);
+  const status=R.status==='passed'?'通过':R.status==='ended'?'未完成':'尚未通过';
+  x.font='800 34px '+SANS; x.textAlign='right'; x.fillText(status,W-70,120); x.textAlign='left';
+  let y=470;
+  x.font='64px '+POS; x.fillText('你是：',70,y); y+=30;
+  let size=210; x.font=size+'px '+POS; while(x.measureText(z.zh).width>W-140&&size>70){ size-=6; x.font=size+'px '+POS; }
+  y+=size*0.95; x.fillText(z.zh,70,y); y+=36;
+  x.font='500 36px '+SANS; wrapText(x,z.en+'。'+T.tag,W-140).forEach(l=>{ y+=52; x.fillText(l,70,y); });
+  y+=34; x.font='46px '+HAND; wrapText(x,'“'+R.mentor[0]+'”',W-140).slice(0,3).forEach(l=>{ y+=62; x.fillText(l,70,y); });
+  y+=96;
+  R.blend.forEach(b=>{ x.font='600 32px '+SANS; x.fillText(TZ[b.key].zh,70,y); x.globalAlpha=.2; x.fillRect(360,y-24,540,16); x.globalAlpha=1; x.fillRect(360,y-24,540*Math.max(3,b.pct)/100,16); x.textAlign='right'; x.font='700 32px '+SANS; x.fillText(b.pct+'%',W-70,y); x.textAlign='left'; y+=56; });
+  y=H-190; x.fillRect(70,y,W-140,6); y+=64;
+  x.font='700 32px '+SANS; const stats=['知识 '+fmt(S.cls.k),'思维 '+fmt(S.cls.t),'兴趣 '+fmt(S.cls.i),'融洽度 '+fmt(S.cls.r)];
+  stats.forEach((s,i)=>{ x.textAlign=i===0?'left':(i===3?'right':'center'); x.fillText(s,i===0?70:(i===3?W-70:(i===1?W*0.4:W*0.62)),y); }); x.textAlign='left';
+  x.font='500 28px '+SANS; x.fillText('纳尼中学 · '+E.className(S),70,H-70);
+  return c.toDataURL('image/png');
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',function(e){
+  const t=e.target.closest('[data-act]'); if(!t||t.disabled) return;
+  const a=t.getAttribute('data-act'), S=ui.S;
+  if(a==='closemodal'){ if(e.target.closest('.mbox')&&t.classList.contains('modal')) return; ui.modal=null; render(); return; }
+  if(a==='pickSize'){ ui.pick.size=+t.getAttribute('data-v'); render(); }
+  else if(a==='pickTrait'){ ui.pick.trait=t.getAttribute('data-v'); render(); }
+  else if(a==='start'){ if(!(ui.pick.size&&ui.pick.trait)) return; ui.S=E.createGame(ui.pick.trait,undefined,ui.pick.size); ui.shown={}; ui.plan=newPlan(); ui.screen='brief'; render(true); }
+  else if(a==='toplan'){ ui.plan=newPlan(); ui.step=1; ui.maxStep=1; ui.msg=null; ui.screen='plan'; render(true); }
+  else if(a==='gostep'){ const k=+t.getAttribute('data-v'); if(k<=ui.maxStep){ ui.step=k; ui.msg=null; render(true); } }
+  else if(a==='prev'){ ui.step=Math.max(1,ui.step-1); ui.msg=null; render(true); }
+  else if(a==='next'){
+    const p=ui.plan;
+    if(ui.step===2){ if(!p.opening) { ui.msg='请先选择一种开场。'; render(); return; } if(p.slots.some(s=>!s)){ ui.msg='请填满三个课堂环节。'; render(); return; } }
+    ui.step=Math.min(4,ui.step+1); ui.maxStep=Math.max(ui.maxStep,ui.step); ui.msg=null; render(true);
+  }
+  else if(a==='teach'){
+    const v=E.validate(S,ui.plan); if(!v.ok){ ui.msg=v.errs[0]; render(); return; }
+    try{ ui.rep=E.resolveWeek(S,ui.plan); ui.screen='lesson'; ui.play=1; ui.msg=null; render(true); }catch(err){ console.log(err); }
+  }
+  else if(a==='playnext'){ ui.play++; render(); }
+  else if(a==='playall'){ ui.play=99; render(); }
+  else if(a==='tosummary'){ ui.screen='summary'; render(true); }
+  else if(a==='nextweek'){ E.advance(S); if(S.finished) ui.screen='final'; else { ui.screen='brief'; ui.plan=newPlan(); } render(true); }
+  else if(a==='continue'){ const d=loadSave(); if(d){ ui.screen=d.screen; ui.S=d.S; ui.plan=d.plan||newPlan(); ui.rep=d.rep; ui.step=d.step||1; ui.maxStep=d.maxStep||1; ui.play=99; ui.shown={}; render(true); } }
+  else if(a==='discard'){ clearSave(); render(true); }
+  else if(a==='again'){ clearSave(); ui={screen:'title',S:null,plan:null,rep:null,copied:false,pick:{size:null,trait:null},step:1,maxStep:1,msg:null,play:1,shown:{},_ns:{},modal:null}; render(true); }
+  else if(a==='saveimg'){ makeImage().then(url=>{ ui.modal=url; render(); }).catch(err=>console.log(err)); }
+  else if(a==='copy'){
+    const R=E.report(S), z=TZ[R.head.key];
+    const txt='历史教师模拟器 · '+E.className(S)+'\n我是：'+z.zh+'（'+z.en+'）\n风格：'+R.blend.map(b=>b.pct+'% '+TZ[b.key].zh).join(' · ')+' · '+(R.status==='passed'?'通过':R.status==='ended'?'提前结束':'尚未通过')+'\n'+E.VARS.map(v=>E.LABEL[v]+' '+fmt(S.cls[v])).join(' · ')+'\n精力 '+fmt(S.res.energy)+' · 热情 '+fmt(S.res.passion)+' · 生活时间块 '+fmt(S.lifeTotal);
+    try{ navigator.clipboard.writeText(txt).then(function(){ ui.copied=true; render(); },function(){}); }catch(err){}
+  }
+});
+document.addEventListener('change',function(e){
+  const t=e.target, S=ui.S, p=ui.plan; ui.msg=null;
+  if(t.hasAttribute('data-ev')){ S.eventChoices[t.getAttribute('data-ev')]=t.value; render(); }
+  else if(t.hasAttribute('data-asset')){ const id=t.getAttribute('data-asset'), i=p.prep.indexOf(id); if(t.checked&&i<0) p.prep.push(id); if(!t.checked&&i>=0) p.prep.splice(i,1); cleanPlan(); render(); }
+  else if(t.hasAttribute('data-opening')){ p.opening=t.value; render(); }
+  else if(t.hasAttribute('data-slot')){ p.slots[+t.getAttribute('data-slot')]=t.value||null; render(); }
+  else if(t.hasAttribute('data-hw')){ p.homework=t.value||null; render(); }
+  else if(t.hasAttribute('data-fb')){ p.feedback=t.value; render(); }
+  else if(t.hasAttribute('data-post')){ p.post=t.value||null; render(); }
+});
+function cleanPlan(){
+  const p=ui.plan;
+  p.slots=p.slots.map(id=>(id&&!E.allowed(id,p.prep))?null:id);
+  if(p.homework&&!E.allowed(p.homework,p.prep)) p.homework=null;
+}
+
+/* ---------- boot ---------- */
+render(true);
+})();
+</script>
+</body>
+</html>
