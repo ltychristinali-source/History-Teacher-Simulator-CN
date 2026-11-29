@@ -420,7 +420,7 @@
       if (x > 0) x = x * Math.max(0.25, 1 - W[v] / 13);
       x = r1(x);
       if (x === 0) x = d[v] > 0 ? 0.1 : -0.1;
-      const nv = clamp(r1(W[v] + x), 0, 10);
+      const nv = clamp(r1(W[v] + x), v === 'i' ? 1 : 0, 10);
       out[v] = r1(nv - W[v]); W[v] = nv;
     });
     return out;
@@ -565,7 +565,7 @@
     let obs = 0;
     if (flags.observed) { obs = (gain + learn >= 5) ? 1 : (gain + learn <= 2 ? -1 : 0); rep.observation = obs; }
     const workBlocks = bud.prep + S.carry.marking + bud.events;
-    const eDelta = 4.0 - 0.35 * workBlocks - 1.0 * bud.overtime - teachEnergy + 0.5 * bud.life + eResEnergy;
+    const eDelta = 4.5 - 0.35 * workBlocks - 1.0 * bud.overtime - 0.6 * teachEnergy + 0.6 * bud.life + eResEnergy;
     const pDelta = 0.35 * bud.life - 0.5 * bud.overtime - 0.6 - 0.2 * nuisance + eResPassion + bonusP + obs;
     let sDelta = 0.35 + eResSkill;
     (plan.prep || []).forEach(function (a) { sDelta += ASSETS[a].skill || 0; });
@@ -597,10 +597,13 @@
     startWeek(S);
   }
 
+  // pass line floats slightly with class size: small classes -0.3, large classes +0.3
+  function floorFor(S) { const d = S.size <= 15 ? -0.3 : 0.3; return { k: r1(FLOOR.k + d), t: r1(FLOOR.t + d) }; }
   function evaluate(S) {
     const rows = [];
-    rows.push({ label: '学生的知识', actual: S.cls.k, target: FLOOR.k, ok: S.cls.k >= FLOOR.k });
-    rows.push({ label: '学生的历史思维（historical thinking）', actual: S.cls.t, target: FLOOR.t, ok: S.cls.t >= FLOOR.t });
+    const F = floorFor(S);
+    rows.push({ label: '学生的知识', actual: S.cls.k, target: F.k, ok: S.cls.k >= F.k });
+    rows.push({ label: '学生的历史思维（historical thinking）', actual: S.cls.t, target: F.t, ok: S.cls.t >= F.t });
     const pass = !S.burnout && rows.every(function (r) { return r.ok; });
     return { rows: rows, pass: pass, status: S.burnout ? 'ended' : (pass ? 'passed' : 'notyet') };
   }
@@ -686,6 +689,8 @@
       colleague: '我们都经历过。下学期再回来吧。',
       blind: '把自己耗到归零，不是一种教学方法。' }
   };
+  // feature weights: [prep, ot, life, depthW, designW, borrowedW, transmit, engage, inquire, hwNone, restor, i, r, k, t]
+  const STYLE_W = [0.6, 1.6, 1.2, 0.9, 1.1, 1, 1, 1, 1, 1, 1, 1.5, 1.4, 1.2, 1.7];
   const STYLE_KEYS = { Slacker: 'slacker', Idol: 'idol', Grinder: 'grinder', Artiste: 'artiste', Textbook: 'textbook' };
 
   function features(S) {
@@ -695,10 +700,10 @@
   }
   function styleBlend(S) {
     const f = features(S);
-    const z = CENT.F.map(function (n, i) { return (f[n] - CENT.mu[i]) / CENT.sd[i]; });
+    const z = CENT.F.map(function (n, i) { return STYLE_W[i] * (f[n] - CENT.mu[i]) / CENT.sd[i]; });
     const d = {}; let sum = 0;
     Object.keys(CENT.cent).forEach(function (a) {
-      const c = CENT.cent[a];
+      const c = CENT.cent[a].map(function (v, i) { return STYLE_W[i] * v; });
       d[a] = Math.sqrt(z.reduce(function (x, v, i) { return x + (v - c[i]) * (v - c[i]); }, 0));
       d[a] = Math.exp(-d[a] / 1.6); sum += d[a];
     });
@@ -708,7 +713,9 @@
   function report(S) {
     const ev = evaluate(S), P = profile(S), N = S.cls, R = S.res;
     const blend = styleBlend(S);
-    const top = blend[0].key;
+    // a teacher who rarely works overtime and keeps a healthy life is not a 卷王; fall to the next closest type
+    const calm = S.overtimeTotal <= 2 && S.lifeTotal >= 8;
+    const top = (blend.filter(function (b) { return !(b.key === 'grinder' && calm); })[0] || blend[0]).key;
     const hex = ev.status === 'passed' && R.energy >= 4.5 && R.passion >= 7.5 && N.k >= 6.5 && N.t >= 5.5 && N.i >= 5 && N.r >= 5.5 && S.overtimeTotal <= 2;
     const headKey = ev.status === 'ended' ? 'out' : (hex ? 'hex' : top);
     const T = TYPES[headKey];
@@ -754,7 +761,7 @@
       rating: rating, mentor: mentor, pupils: pupils, colleagues: colleagues, blind: T.blind, rows: ev.rows };
   }
 
-  const api = { VARS: VARS, LABEL: LABEL, HIDDEN: HIDDEN, WEEKS: WEEKS, ASSETS: ASSETS, OPTIONS: O, EVENTS: EV, CLASSES: CLASSES, FLOOR: FLOOR, profile: profile, NOTES: NOTES, SLOT_IDS: SLOT_IDS,
+  const api = { VARS: VARS, LABEL: LABEL, HIDDEN: HIDDEN, WEEKS: WEEKS, ASSETS: ASSETS, OPTIONS: O, EVENTS: EV, CLASSES: CLASSES, FLOOR: FLOOR, floorFor: floorFor, profile: profile, NOTES: NOTES, SLOT_IDS: SLOT_IDS,
     TOTAL_BLOCKS: TOTAL_BLOCKS, MAX_OVERTIME: MAX_OVERTIME,
     createGame: createGame, SIZES: SIZES, className: className, allowed: allowed, budget: budget, validate: validate, resolveWeek: resolveWeek, advance: advance, evaluate: evaluate, openingText: function (w, id) { return WEEKS[w - 1].openings[id]; }, rnd: rnd, report: report, TYPES: TYPES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;

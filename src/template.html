@@ -275,7 +275,7 @@ function title(){
   h+='<p style="font-size:1.15rem;margin-top:4px"><b>Hi！欢迎来到纳尼中学。</b></p>';
   h+='<p>在接下来的四周时间中，你作为纳尼中学的一名实习历史教师，需要完成关于哥伦布大交换（Columbian Exchange）的单元教学。</p>';
   h+='<p>你将自由选择如何备课、如何授课，以及课后布置哪些作业与考核。每一种教学活动都将影响到学生的兴趣、融洽度、知识与思维。</p>';
-  h+='<p>想要完成转正，你需要确保自己教学成果达标（学生到最后需要 <b>知识 ≥ '+E.FLOOR.k+'</b> 且 <b>历史思维 ≥ '+E.FLOOR.t+'</b>）并存活。</p>';
+  h+='<p>想要完成转正，你需要确保自己教学成果达标（学生到最后需要 <b>知识 ≥ '+E.FLOOR.k+'</b> 且 <b>历史思维 ≥ '+E.FLOOR.t+'</b>）并存活（实际标准会随班级规模上下浮动 0.3）。</p>';
   h+='<p>最终，你将收获一份由实习导师（mentor）与班级学生共同完成的实习报告，报告中将展示你的教师人格——你是卷王？摸鱼者？教学艺术家？还是偶像练习生？准备开始吧！</p>';
   const sv=loadSave();
   if(sv){ const sc=sv.S, wk=E.WEEKS[sc.week-1]; h+='<div class="card" style="border-color:var(--ink)"><div class="eyebrow">已保存的实习</div><p style="margin:4px 0 10px">'+(sc.finished?'已结束 · ':'')+esc(E.className(sc))+' · 第 '+sc.week+' 周 / 共 4 周 · '+esc(wk.title)+'</p><div class="row"><button class="btn" data-act="continue">继续</button><button class="btn ghost" data-act="discard">放弃存档</button></div></div>'; }

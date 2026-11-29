@@ -17,6 +17,7 @@ function arch(name,S){
     case 'idol': { const prep=E.rnd(S)<.5?['design']:['slides_web']; return mk(prep,P(['question','story']),[['kahoot'],['video','roleplay'],['discussion','kahoot','roleplay']],P([null,'project']),'answers',null); }
     case 'grinder': { const prep=['base','depth','sources','guide','design']; return mk(prep,'story',[['sources'],['discussion','debate'],['lecture','quiz']],'essay','comments',w===4?'exam':'essay_test'); }
     case 'artiste': { const prep=['design','slides_web']; return mk(prep,P(['question','story']),[['roleplay','discussion'],['debate','roleplay'],['discussion','kahoot']],'project','answers',null); }
+    case 'grinderlite': { const prep=['base','depth','sources']; return mk(prep,'story',[['sources'],['discussion','lecture'],['lecture','quiz']],'sourceq','comments',w===4?'essay_test':null); }
     case 'textbook': { const prep=['base']; return mk(prep,'straight',[['lecture'],['lecture'],['quiz']],'recall','answers',w===4?'exam':null); }
     case 'balanced': { const prep=['base','guide','design']; const pools={1:[['lecture'],['sources','video'],['kahoot','quiz']],2:[['lecture'],['sources','discussion'],['quiz','kahoot']],3:[['video'],['discussion','sources'],['quiz']],4:[['sources'],['debate','discussion'],['quiz']]}[w]; if(w!==1&&E.rnd(S)<.6) prep.push('sources'); return mk(prep,w===1?'story':'question',pools,w===4?'essay':'sourceq','comments',w===4?'exam':null); }
     case 'casual': { const n=1+Math.floor(E.rnd(S)*3); const pool=['base','guide','sources','design','depth','slides_web'].slice(); const prep=[]; for(let i=0;i<n;i++){ prep.push(pool.splice(Math.floor(E.rnd(S)*pool.length),1)[0]); } const ids=okSlots(prep,E.SLOT_IDS); return {prep,opening:pick(S,['question','story','straight']),slots:[0,1,2].map(()=>pick(S,ids)),homework:pick(S,[null,'recall','sourceq','essay','project'].filter(i=>!i||E.allowed(i,prep))),feedback:pick(S,['answers','comments']),post:pick(S,[null,'essay_test','exam'])}; }
@@ -41,13 +42,13 @@ function run(name){
   }
   return out;
 }
-const names=['random','casual','slacker','idol','grinder','artiste','textbook','balanced'];
+const names=['random','casual','slacker','idol','grinder','grinderlite','artiste','textbook','balanced'];
 const keys=['slacker','idol','grinder','artiste','textbook','hex','out'];
 const res={}; names.forEach(n=>res[n]=run(n));
 const pct=(x,n)=>(x/n*100).toFixed(0).padStart(3)+'%';
 console.log('玩法       通过  累垮 | '+keys.map(k=>k.padEnd(8)).join(' ')+'| 知识 思维 兴趣 融洽 精力 热情 生活 加班');
 names.forEach(nm=>{const o=res[nm],n=o.n; console.log(nm.padEnd(9),pct(o.pass,n),pct(o.burn,n),'|',keys.map(k=>pct(o.head[k]||0,n).padEnd(8)).join(' '),'|',[o.k,o.t,o.i,o.r,o.en,o.pa,o.life,o.ot].map(v=>(v/n).toFixed(1).padStart(4)).join(' '));});
 // overall (equal-weight mix of all 7 playstyles)
-const tot={}; let N=0; names.forEach(nm=>{N+=res[nm].n; keys.forEach(k=>tot[k]=(tot[k]||0)+(res[nm].head[k]||0));});
+const tot={}; let N=0; names.filter(n=>n!=='random'&&n!=='casual').forEach(nm=>{N+=res[nm].n; keys.forEach(k=>tot[k]=(tot[k]||0)+(res[nm].head[k]||0));});
 console.log('混合(7种玩法各360局,共'+N+'局):',keys.map(k=>k+' '+pct(tot[k],N)).join('  '));
-console.log('通过率',pct(names.reduce((a,n)=>a+res[n].pass,0),N),'累垮率',pct(names.reduce((a,n)=>a+res[n].burn,0),N));
+console.log('通过率',pct(names.filter(n=>n!=='random'&&n!=='casual').reduce((a,n)=>a+res[n].pass,0),N),'累垮率',pct(names.filter(n=>n!=='random'&&n!=='casual').reduce((a,n)=>a+res[n].burn,0),N));
