@@ -453,7 +453,7 @@ function bub(av,color,who,text){ return '<div class="bub"><span class="av" style
 
 function pcard(R,S){
   const k=R.head.key, z=TZ[k], T=E.TYPES[k];
-  const status=R.status==='passed'?'通过':R.status==='ended'?'未完成':'尚未通过';
+  const status=R.status==='passed'?'通过':R.status==='ended'?'未完成':R.status==='failed'?'未通过':'尚未通过';
   let h='<div class="pcard" id="pcard" style="background:'+z.bg+';color:'+z.fg+'"><div class="pc-glyph" aria-hidden="true">'+z.glyph+'</div>';
   h+='<div class="pc-top"><span>历史教师模拟器 · 实习报告</span><span class="pc-stamp">'+status+'</span></div>';
   h+='<div class="pc-is">你是：</div><div class="pc-name'+(z.zh.length>6?' long':'')+'">'+esc(z.zh)+'</div>';
@@ -470,7 +470,7 @@ function final(){
   let h='<div class="eyebrow">实习报告 · '+esc(E.className(S))+'</div>';
   h+=pcard(R,S);
   h+='<div class="row" style="justify-content:center"><button class="btn" data-act="saveimg">保存成图片</button><button class="btn ghost" data-act="copy">'+(ui.copied?'已复制':'复制文字结果')+'</button></div>';
-  h+='<div class="card"><div class="eyebrow">及格线</div><table class="crit"><tbody>'+R.rows.map(r=>'<tr><td>'+(r.ok?'✓':'✗')+' '+esc(r.label)+'</td><td>'+fmt(r.actual)+' / '+r.target+'</td></tr>').join('')+'<tr><td>'+(S.burnout?'✗':'✓')+' 还站得住（精力和热情都高于零）</td><td>'+fmt(S.res.energy)+' · '+fmt(S.res.passion)+'</td></tr></tbody></table></div>';
+  h+='<div class="card"><div class="eyebrow">及格线</div><table class="crit"><tbody>'+R.rows.map(r=>'<tr><td>'+(r.ok?'✓':'✗')+' '+esc(r.label)+'</td><td>'+(r.text?r.text:fmt(r.actual)+' / '+r.target)+'</td></tr>').join('')+'<tr><td>'+(S.burnout?'✗':'✓')+' 还站得住（精力和热情都高于零）</td><td>'+fmt(S.res.energy)+' · '+fmt(S.res.passion)+'</td></tr></tbody></table></div>';
   h+='<h2 style="margin-top:8px">他们怎么评价你</h2>';
   h+='<div class="card"><div class="row between"><div class="eyebrow">你的导师</div><span class="rating">'+esc(R.rating)+'</span></div>'+bub('导','var(--blue)','实习导师（mentor）',R.mentor[0])+R.mentor.slice(1).map(m=>'<div class="line"><span class="mark">▸</span><div>'+esc(m)+'</div></div>').join('')+'</div>';
   const av=[['活','#d2452d'],['静','#2f7d4f'],['追','#8d7bc4']];
@@ -535,7 +535,7 @@ async function makeImage(){
   x.lineWidth=10; x.strokeRect(5,5,W-10,H-10);
   x.textAlign='left';
   x.font='600 32px '+SANS; x.fillText('历史教师模拟器 · 实习报告',70,120);
-  const status=R.status==='passed'?'通过':R.status==='ended'?'未完成':'尚未通过';
+  const status=R.status==='passed'?'通过':R.status==='ended'?'未完成':R.status==='failed'?'未通过':'尚未通过';
   x.font='800 34px '+SANS; x.textAlign='right'; x.fillText(status,W-70,120); x.textAlign='left';
   let y=420;
   x.font='64px '+POS; x.fillText('你是：',70,y); y+=30;
@@ -582,7 +582,7 @@ document.addEventListener('click',function(e){
   else if(a==='saveimg'){ makeImage().then(url=>{ ui.modal=url; render(); }).catch(err=>console.log(err)); }
   else if(a==='copy'){
     const R=E.report(S), z=TZ[R.head.key];
-    const txt='历史教师模拟器 · '+E.className(S)+'\n我是：'+z.zh+'（'+z.en+'）\n风格：'+R.blend.map(b=>b.pct+'% '+TZ[b.key].zh).join(' · ')+' · '+(R.status==='passed'?'通过':R.status==='ended'?'提前结束':'尚未通过')+'\n'+E.VARS.map(v=>E.LABEL[v]+' '+fmt(S.cls[v])).join(' · ')+'\n精力 '+fmt(S.res.energy)+' · 热情 '+fmt(S.res.passion)+' · 生活时间块 '+fmt(S.lifeTotal);
+    const txt='历史教师模拟器 · '+E.className(S)+'\n我是：'+z.zh+'（'+z.en+'）\n风格：'+R.blend.map(b=>b.pct+'% '+TZ[b.key].zh).join(' · ')+' · '+(R.status==='passed'?'通过':R.status==='ended'?'提前结束':R.status==='failed'?'未通过':'尚未通过')+'\n'+E.VARS.map(v=>E.LABEL[v]+' '+fmt(S.cls[v])).join(' · ')+'\n精力 '+fmt(S.res.energy)+' · 热情 '+fmt(S.res.passion)+' · 生活时间块 '+fmt(S.lifeTotal);
     try{ navigator.clipboard.writeText(txt).then(function(){ ui.copied=true; render(); },function(){}); }catch(err){}
   }
 });

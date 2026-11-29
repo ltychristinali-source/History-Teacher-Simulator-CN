@@ -276,11 +276,33 @@
 
   /* ---------- events ---------- */
   const EV = {
-    welfare: { id: 'welfare', title: '一句令人担心的话', tag: '突发！',
+    welfare: { id: 'welfare', title: '一句令人担心的话', tag: '突发！', safeguard: true,
       text: '下课后，一位学生说了一句话，让你担心他在家里的处境。学校的政策很明确：当天就告诉学校安全守护负责人（Designated Safeguarding Lead，DSL）。',
-      options: [{ id: 'report', label: '当天上报学校安全守护负责人（DSL）', blocks: 1.5, energy: -1, passion: -0.3,
-        result: '你如实转述了听到的内容和时间。后续由 DSL 接手。调查这件事不是你的职责。', note: 'safeguarding' }],
-      mandatory: true },
+      options: [
+        { id: 'report', label: '当天上报学校安全守护负责人（DSL）', blocks: 1.5, energy: -1, passion: -0.3,
+          result: '你如实转述了听到的内容和时间。后续由 DSL 接手。调查这件事不是你的职责。', note: 'safeguarding' },
+        { id: 'wait', label: '先观察几天，看看情况再说', blocks: 0, unsafe: true,
+          result: '几天后你才想起这件事。年级主任认定：这是一次严重的安全守护（safeguarding）失误。', note: 'safeguarding' },
+        { id: 'promise', label: '私下答应替他保密，自己多关心他', blocks: 0.5, unsafe: true,
+          result: '你答应了保密，这是一个不该做出的承诺。事情后来被发现，学校认定这是严重的安全守护（safeguarding）失误。', note: 'safeguarding' }] },
+    disclosure: { id: 'disclosure', title: '作业里的一句话', tag: '突发！', safeguard: true,
+      text: '批改时，你在一位学生作业的末尾看到一句话，暗示家里有人对他动手。旁边还写着：“请不要告诉别人。”学校政策规定：任何类似的披露都要当天报告 DSL。',
+      options: [
+        { id: 'report', label: '当天上报 DSL，并如实转交原文', blocks: 1.5, energy: -1, passion: -0.3,
+          result: '你把原文和发现的时间一并交给了 DSL。你没有追问学生，后续交给专业人员处理。', note: 'safeguarding' },
+        { id: 'talk', label: '课后私下聊聊，安慰他，不上报', blocks: 1, unsafe: true,
+          result: '你想保护他的信任，却没走流程。事情后来暴露，学校认定这是严重的安全守护（safeguarding）失误。', note: 'safeguarding' },
+        { id: 'ignore', label: '当作创意写作，批个分就过去', blocks: 0, unsafe: true,
+          result: '你选择当作没看见。后来学校发现了这页作业，认定这是严重的安全守护（safeguarding）失误。', note: 'safeguarding' }] },
+    online: { id: 'online', title: '网上的陌生人', tag: '突发！', safeguard: true,
+      text: '一位学生无意间说，网上有个自称成年人的“朋友”一直让他保密，还要他发照片。学校政策规定：这类情况必须当天报告 DSL，由 DSL 决定是否联系家长。',
+      options: [
+        { id: 'report', label: '当天上报 DSL，不自己调查', blocks: 1.5, energy: -1, passion: -0.3,
+          result: '你转述了听到的内容，没有自己追问细节。DSL 接手并与家长联系。', note: 'safeguarding' },
+        { id: 'parent', label: '自己联系家长，说一下情况', blocks: 1, unsafe: true,
+          result: '你绕过了流程，让情况变得更复杂。学校认定这是严重的安全守护（safeguarding）失误。', note: 'safeguarding' },
+        { id: 'advise', label: '劝他别再聊了，就当提醒', blocks: 0.5, unsafe: true,
+          result: '你以为一句提醒就够了。后来情况恶化，学校认定这是严重的安全守护（safeguarding）失误。', note: 'safeguarding' }] },
     behaviour: { id: 'behaviour', title: '一位学生总是捣乱', tag: '突发！',
       text: '一位学生连着两节课插嘴、干扰别人。你怎么应对？',
       options: [
@@ -303,7 +325,48 @@
       options: [{ id: 'ok', label: '明白了', blocks: 0, result: '你记了下来，并据此安排。', note: 'tech' }], flag: 'tech' },
     observation: { id: 'observation', title: '导师将听你的课', tag: '突发！',
       text: '导师会来听这节课并给你反馈。一节好课会提振你的精神，一节糟糕的课则会让你心头沉重。',
-      options: [{ id: 'ok', label: '明白了', blocks: 0, result: '这周你会被听课。', note: null }], flag: 'observed' }
+      options: [{ id: 'ok', label: '明白了', blocks: 0, result: '这周你会被听课。', note: null }], flag: 'observed' },
+    fire: { id: 'fire', title: '消防演习', tag: '突发！',
+      text: '一节课进行到一半，消防警报响了。整个年级在操场站了二十分钟，课上的内容被打断了。',
+      options: [
+        { id: 'catchup', label: '课后抽时间把内容补回来', blocks: 1, energy: -0.3, result: '你利用课后时间补上了被打断的部分。', note: 'workload' },
+        { id: 'skip', label: '压缩内容，接受进度落后', blocks: 0, d: { k: -0.5 }, result: '进度落后了一点，学生记住的少了些。' }] },
+    sick: { id: 'sick', title: '你有点感冒', tag: '突发！',
+      text: '起床时你嗓子疼，脑袋发沉。今天还有课。',
+      options: [
+        { id: 'rest', label: '请半天假休息', blocks: 0.5, energy: 1, d: { r: -0.2 }, result: '你休息好了，代课老师放了一张练习单。' },
+        { id: 'push', label: '带病上课', blocks: 0, energy: -1.5, passion: -0.3, result: '你撑了下来，但声音沙哑，一整天都没缓过劲。' }] },
+    photocopy: { id: 'photocopy', title: '复印机坏了', tag: '突发！',
+      text: '办公室的复印机坏了，你准备好的学习单印不出来。',
+      options: [
+        { id: 'queue', label: '去另一栋楼排队复印', blocks: 0.5, energy: -0.3, result: '你排了半天队，总算印出来了。' },
+        { id: 'oral', label: '改成口头讲解和板书', blocks: 0, d: { i: -0.4 }, result: '没有学习单，课堂略显枯燥。' }] },
+    meeting: { id: 'meeting', title: '临时教研会', tag: '突发！',
+      text: '教研组临时加开一个会，占掉了下午的一大块时间。',
+      options: [
+        { id: 'attend', label: '认真参加并做记录', blocks: 1.5, skill: 0.3, result: '你学到了一些同事的做法，也付出了时间。', note: 'workload' },
+        { id: 'half', label: '参加，同时偷偷备课', blocks: 1, passion: -0.2, result: '你一边开会一边写教案，两头都没做好。', note: 'workload' }] },
+    quarrel: { id: 'quarrel', title: '两位学生吵起来了', tag: '突发！',
+      text: '课间，两位学生因为一件小事吵了起来，下节课还在互相瞪眼。',
+      options: [
+        { id: 'mediate', label: '课后把两人叫来调解', blocks: 1, energy: -0.3, d: { r: 0.5 }, result: '两人握手言和，对你也多了一分信任。' },
+        { id: 'head', label: '交给年级主任处理', blocks: 0.5, d: { r: -0.3 }, result: '问题解决了，但学生觉得你不愿意管。' }] },
+    praise: { id: 'praise', title: '一张小卡片', tag: '突发！',
+      text: '一位学生在课后悄悄塞给你一张手绘的小卡片，上面写着“谢谢老师”。',
+      options: [{ id: 'ok', label: '收下，笑一笑', blocks: 0, passion: 0.6, result: '你把卡片夹在教案本里，一整周心里都暖暖的。' }] },
+    plagiarism: { id: 'plagiarism', title: '两份一模一样的作业', tag: '突发！',
+      text: '你发现两位学生交上来的练习几乎一模一样。',
+      options: [
+        { id: 'talk', label: '分别私下问清楚情况', blocks: 1, energy: -0.3, d: { r: 0.3 }, result: '你没有直接指责，学生承认是一起写的。你重申了规则。' },
+        { id: 'zero', label: '直接给两人零分', blocks: 0, d: { r: -0.6, i: -0.3 }, result: '规则立住了，但班里气氛有点冷。' }] },
+    phones: { id: 'phones', title: '课堂上的手机', tag: '突发！',
+      text: '几个学生在课上偷偷看手机，其他人也注意到了。',
+      options: [
+        { id: 'quiet', label: '收起手机，课后单独谈', blocks: 0.5, d: { r: -0.1 }, result: '课堂没有被打断，学生也收敛了。' },
+        { id: 'loud', label: '当堂严厉批评', blocks: 0, d: { r: -0.8, i: -0.3 }, result: '手机收起来了，气氛也僵住了。' }] },
+    gift: { id: 'gift', title: '同事借来的旧教具', tag: '突发！',
+      text: '一位同事把自己用了多年的教具箱借给你，里面有地图、卡片和一套旧模型。',
+      options: [{ id: 'ok', label: '道谢并收下', blocks: 0, skill: 0.3, passion: 0.2, result: '你从里面挑了几件好用的，课堂更生动了一点。' }] }
   };
 
   /* ---------- classes ---------- */
@@ -336,19 +399,28 @@
     const weak = Math.max(0.05, C.comp.weak + j()), quiet = Math.max(0.05, C.comp.quiet + j());
     S.comp = { weak: Math.round(weak * 100) / 100, quiet: Math.round(quiet * 100) / 100, active: Math.max(0.1, Math.round((1 - weak - quiet) * 100) / 100) };
     S.welfareWeek = rnd(S) < 0.5 ? 2 : 3;
+    S.safeEvent = SAFE[Math.floor(rnd(S) * SAFE.length) % SAFE.length];
+    S.safeFail = false;
     startWeek(S);
     return S;
   }
 
   function pickOne(S, arr) { return arr[Math.floor(rnd(S) * arr.length) % arr.length]; }
 
+  const MINOR = ['behaviour', 'parent', 'cover', 'tech', 'fire', 'sick', 'photocopy', 'meeting', 'quarrel', 'praise', 'plagiarism', 'phones', 'gift'];
+  const SAFE = ['welfare', 'disclosure', 'online'];
   function startWeek(S) {
     const w = S.week, ev = [];
     const used = S.history.reduce(function (a, h) { return a.concat(h.eventIds); }, []);
     function add(id) { if (ev.indexOf(id) < 0) ev.push(id); }
-    if (w === 2) { add(S.welfareWeek === 2 ? 'welfare' : 'behaviour'); if (rnd(S) < 0.5) add('cover'); }
-    if (w === 3) { add('observation'); if (S.welfareWeek === 3) add('welfare'); add(pickOne(S, ['parent', 'cover', 'behaviour'].filter(function (x) { return used.indexOf(x) < 0 && ev.indexOf(x) < 0; }).concat(['parent']))); }
-    if (w === 4) { add(pickOne(S, ['tech', 'parent'])); if (rnd(S) < 0.5) add('behaviour'); }
+    function minor() {
+      const pool = MINOR.filter(function (x) { return used.indexOf(x) < 0 && ev.indexOf(x) < 0; });
+      if (pool.length) add(pickOne(S, pool));
+    }
+    if (w === 1) { if (rnd(S) < 0.5) minor(); }
+    if (w === 2) { if (S.welfareWeek === 2) add(S.safeEvent); minor(); if (rnd(S) < 0.4) minor(); }
+    if (w === 3) { add('observation'); if (S.welfareWeek === 3) add(S.safeEvent); minor(); }
+    if (w === 4) { minor(); if (rnd(S) < 0.5) minor(); }
     S.weekEvents = ev;
     S.eventChoices = {};
     ev.forEach(function (id) { if (EV[id].options.length === 1) S.eventChoices[id] = EV[id].options[0].id; });
@@ -444,6 +516,7 @@
       if (o.d) applyD(W, o.d);
       eResEnergy += o.energy || 0; eResPassion += o.passion || 0; eResSkill += o.skill || 0;
       if (o.passion && o.passion < 0) nuisance += 1;
+      if (o.unsafe) S.safeFail = true;
       S.eventLog.push({ week: w, id: id, choice: oid });
       rep.eventLines.push({ title: e.title, tag: e.tag, choice: o.label, result: o.result, d: o.d || {}, passion: o.passion || 0, skill: o.skill || 0, energy: o.energy || 0 });
       if (o.note) S.notes[o.note] = (S.notes[o.note] || []).concat([w]);
@@ -565,7 +638,7 @@
     let obs = 0;
     if (flags.observed) { obs = (gain + learn >= 5) ? 1 : (gain + learn <= 2 ? -1 : 0); rep.observation = obs; }
     const workBlocks = bud.prep + S.carry.marking + bud.events;
-    const eDelta = 4.5 - 0.35 * workBlocks - 1.0 * bud.overtime - 0.6 * teachEnergy + 0.6 * bud.life + eResEnergy;
+    const eDelta = 4.8 - 0.35 * workBlocks - 1.0 * bud.overtime - 0.6 * teachEnergy + 0.6 * bud.life + eResEnergy;
     const pDelta = 0.35 * bud.life - 0.5 * bud.overtime - 0.6 - 0.2 * nuisance + eResPassion + bonusP + obs;
     let sDelta = 0.35 + eResSkill;
     (plan.prep || []).forEach(function (a) { sDelta += ASSETS[a].skill || 0; });
@@ -604,8 +677,9 @@
     const F = floorFor(S);
     rows.push({ label: '学生的知识', actual: S.cls.k, target: F.k, ok: S.cls.k >= F.k });
     rows.push({ label: '学生的历史思维（historical thinking）', actual: S.cls.t, target: F.t, ok: S.cls.t >= F.t });
+    rows.push({ label: '学生保护（safeguarding）', text: S.safeFail ? '处理失误' : '合规', ok: !S.safeFail });
     const pass = !S.burnout && rows.every(function (r) { return r.ok; });
-    return { rows: rows, pass: pass, status: S.burnout ? 'ended' : (pass ? 'passed' : 'notyet') };
+    return { rows: rows, pass: pass, status: S.burnout ? 'ended' : (S.safeFail ? 'failed' : (pass ? 'passed' : 'notyet')) };
   }
 
   /* ---------- behaviour profile (for reports and simulation) ---------- */
@@ -613,7 +687,7 @@
     const H = S.history, n = Math.max(1, H.length);
     const P = { weeks: H.length, prepAvg: 0, lifeAvg: 0, overtimeAvg: 0, transmit: 0, engage: 0, inquire: 0, checks: 0, variety: 0,
       hw: { none: 0, recall: 0, sourceq: 0, essay: 0, project: 0 }, comments: 0, commentable: 0, post: 0,
-      depthW: 0, sourcesW: 0, designW: 0, guideW: 0, borrowedW: 0, unpreparedW: 0,
+      depthW: 0, sourcesW: 0, designW: 0, guideW: 0, borrowedW: 0, unpreparedW: 0, routineW: 0, fun: 0, srcSlots: 0, lec: 0,
       openings: { question: 0, story: 0, straight: 0 }, good: 0, bad: 0,
       badNotes: {}, cover: 0, behaviour: { restorative: 0, refer: 0, ignore: 0 }, parent: { reply: 0, mentor: 0, ignore: 0 }, mentorObsPositive: 0 };
     const seen = {};
@@ -626,6 +700,9 @@
         else if (id === 'video' || id === 'roleplay') P.engage++;
         else if (id === 'sources' || id === 'discussion' || id === 'debate') P.inquire++;
         else if (id === 'quiz' || id === 'kahoot') P.checks++;
+        if (id === 'roleplay' || id === 'discussion' || id === 'debate' || id === 'kahoot' || id === 'video') P.fun++;
+        if (id === 'sources') P.srcSlots++;
+        if (id === 'lecture') P.lec++;
         seen[id] = 1;
       });
       P.hw[pl.homework || 'none']++;
@@ -634,6 +711,7 @@
       const has = function (a) { return pl.prep.indexOf(a) >= 0; };
       if (has('depth')) P.depthW++; if (has('sources')) P.sourcesW++; if (has('design')) P.designW++; if (has('guide')) P.guideW++;
       if ((has('slides_pub') || has('slides_web')) && !has('base') && !has('design') && !has('depth')) P.borrowedW++;
+      if (pl.prep.every(function (a) { return a === 'base' || a === 'slides_pub'; })) P.routineW++;
       if (rep.unpreparedHit) P.unpreparedW++;
       if (rep.observation === 1) P.mentorObsPositive++;
       rep.items.forEach(function (it) { it.lines.forEach(function (l) {
@@ -699,23 +777,28 @@
       transmit: P.transmit, engage: P.engage, inquire: P.inquire, hwNone: P.hw.none, restor: P.behaviour.restorative, i: N.i, r: N.r, k: N.k, t: N.t };
   }
   function styleBlend(S) {
-    const f = features(S);
-    const z = CENT.F.map(function (n, i) { return STYLE_W[i] * (f[n] - CENT.mu[i]) / CENT.sd[i]; });
-    const d = {}; let sum = 0;
-    Object.keys(CENT.cent).forEach(function (a) {
-      const c = CENT.cent[a].map(function (v, i) { return STYLE_W[i] * v; });
-      d[a] = Math.sqrt(z.reduce(function (x, v, i) { return x + (v - c[i]) * (v - c[i]); }, 0));
-      d[a] = Math.exp(-d[a] / 1.6); sum += d[a];
-    });
-    return Object.keys(d).map(function (a) { return { key: STYLE_KEYS[a], pct: d[a] / sum }; }).sort(function (a, b) { return b.pct - a.pct; });
+    const P = profile(S), N = S.cls, n = Math.max(1, P.weeks);
+    const acad = (P.depthW + P.sourcesW) / n, design = P.designW / n, routine = P.routineW / n;
+    const hwNone = P.hw.none / n, hwRecall = P.hw.recall / n, hwHeavy = (P.hw.sourceq + P.hw.essay + P.hw.project) / n;
+    const post = Math.min(1, P.post / n), cmt = P.commentable ? P.comments / P.commentable : 0;
+    const fun = P.fun / (3 * n), lec = P.lec / (3 * n), srcs = P.srcSlots / (3 * n);
+    const ot = P.overtimeAvg, life = Math.min(1.5, P.lifeAvg / 6), prep = P.prepAvg;
+    const sc = {
+      slacker: 1.6 * routine + 1.4 * hwNone + 0.6 * hwRecall + 1.0 * (1 - post) + 0.6 * life - 0.7 * ot - 1.4 * acad - 1.2 * design - 1.0 * hwHeavy - 0.2 * prep,
+      textbook: 1.4 * routine + 1.5 * hwRecall + 1.4 * lec + 0.5 * post + 0.5 * cmt + 0.5 * Math.min(ot, 1) + 0.15 * prep - 1.0 * design - 1.0 * acad - 1.0 * fun - 0.8 * hwNone,
+      idol: 1.7 * fun + 1.5 * design + 1.2 * hwNone + 0.9 * (1 - post) + 0.04 * N.i * 3 + 0.04 * N.r * 3 - 1.4 * acad - 1.0 * hwHeavy - 0.6 * ot - 0.8 * lec,
+      grinder: 1.6 * acad + 1.5 * hwHeavy + 0.9 * post + 0.9 * cmt + 0.8 * srcs + 0.7 * Math.min(ot, 1.5) + 0.2 * prep - 1.0 * routine - 0.8 * fun - 0.4 * hwNone,
+      artiste: 1.5 * design + 1.2 * fun + 0.5 * acad + 0.7 * (P.hw.project / n) + 0.5 * hwHeavy + 0.18 * N.t + 0.5 * (P.variety / 8) - 0.5 * routine - 0.5 * lec
+    };
+    let sum = 0; const d = {};
+    Object.keys(sc).forEach(function (k) { d[k] = Math.exp(sc[k] * 1.4); sum += d[k]; });
+    return Object.keys(d).map(function (k) { return { key: k, pct: d[k] / sum }; }).sort(function (a, b) { return b.pct - a.pct; });
   }
 
   function report(S) {
     const ev = evaluate(S), P = profile(S), N = S.cls, R = S.res;
     const blend = styleBlend(S);
-    // a teacher who rarely works overtime and keeps a healthy life is not a 卷王; fall to the next closest type
-    const calm = S.overtimeTotal <= 2 && S.lifeTotal >= 8;
-    const top = (blend.filter(function (b) { return !(b.key === 'grinder' && calm); })[0] || blend[0]).key;
+    const top = blend[0].key;
     const hex = ev.status === 'passed' && R.energy >= 4.5 && R.passion >= 7.5 && N.k >= 6.5 && N.t >= 5.5 && N.i >= 5 && N.r >= 5.5 && S.overtimeTotal <= 2;
     const headKey = ev.status === 'ended' ? 'out' : (hex ? 'hex' : top);
     const T = TYPES[headKey];
@@ -725,8 +808,9 @@
     const bl = blend.slice(0, 3).map(function (b, i) { return { key: b.key, name: TYPES[b.key].name, pct: pcts[i] }; });
 
     // mentor
-    const rating = ev.status === 'ended' ? '实习未完成' : (hex ? '卓越' : (ev.pass ? '稳健' : '发展中'));
+    const rating = ev.status === 'ended' ? '实习未完成' : (ev.status === 'failed' ? '不合格' : (hex ? '卓越' : (ev.pass ? '稳健' : '发展中')));
     const mentor = [T.mentor];
+    if (S.safeFail) mentor.push('最让我担心的不是你的课，而是你对学生保护事件的处理。这一条不能让步，所以这次实习不能通过。');
     if (P.unpreparedW > 0) mentor.push('有' + (P.unpreparedW === 1 ? '一节课' : P.unpreparedW + '节课') + '的计划显得单薄，学生都注意到了。');
     if (P.mentorObsPositive > 0) mentor.push('你被听课的那节课是真正的亮点。');
     else if (S.history.some(function (h) { return h.observation === -1; })) mentor.push('被听课的那节课没能展现你最好的一面。听课前要多下功夫准备。');
@@ -755,7 +839,8 @@
     else if (P.behaviour.refer > 0 && !P.behaviour.restorative) colleagues.push('你把一次行为问题转交了出去。可以理解，但学生都看到了。');
     if (P.parent.ignore > 0) colleagues.push('一封家长邮件搁置太久，年级主任不得不出面。');
     if (P.borrowedW >= 2) colleagues.push('有人的旧幻灯片出现在了你的课上。请带点饼干来。');
-    if (S.eventLog.some(function (e) { return e.id === 'welfare'; })) colleagues.push('你当天就把学生保护方面的担忧上报了。做得完全正确。');
+    if (S.eventLog.some(function (e) { return EV[e.id].safeguard && e.choice === 'report'; })) colleagues.push('你当天就把学生保护方面的担忧上报了。做得完全正确。');
+    if (S.safeFail) colleagues.push('学生保护方面的一次失误，让学校不得不介入。这是红线，而不是风格问题。');
 
     return { status: ev.status, pass: ev.pass, head: { key: headKey, name: T.name, tag: T.tag }, blend: bl, style: TYPES[top].name,
       rating: rating, mentor: mentor, pupils: pupils, colleagues: colleagues, blind: T.blind, rows: ev.rows };
