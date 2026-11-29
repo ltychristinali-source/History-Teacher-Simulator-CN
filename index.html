@@ -1017,7 +1017,7 @@ table.crit td:last-child{text-align:right;font-variant-numeric:tabular-nums}
     // mentor
     const rating = ev.status === 'ended' ? '实习未完成' : (ev.status === 'failed' ? '不合格' : (hex ? '卓越' : (ev.pass ? '稳健' : '发展中')));
     const mentor = [T.mentor];
-    if (S.safeFail) mentor.push('最让我担心的不是你的课，而是你对学生保护事件的处理。这一条不能让步，所以这次实习不能通过。');
+    if (S.safeFail) mentor[0] += '但是最让我担心的不是你的课，而是你对学生保护事件的处理。这一条不能让步，所以这次实习不能通过。';
     if (P.unpreparedW > 0) mentor.push('有' + (P.unpreparedW === 1 ? '一节课' : P.unpreparedW + '节课') + '的计划显得单薄，学生都注意到了。');
     if (P.mentorObsPositive > 0) mentor.push('你被听课的那节课是真正的亮点。');
     else if (S.history.some(function (h) { return h.observation === -1; })) mentor.push('被听课的那节课没能展现你最好的一面。听课前要多下功夫准备。');
