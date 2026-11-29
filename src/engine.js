@@ -530,6 +530,9 @@
     const unprepared = !hasContent;
     const webGood = has('slides_web') ? rnd(S) < 0.5 : null;
     const webOnly = has('slides_web') && !has('base') && !has('depth') && !has('design');
+    // low passion dampens every positive classroom gain: full effect at passion >= 6, down to x0.6 at 0
+    const pf = clamp(0.6 + 0.4 * S.res.passion / 6, 0.6, 1);
+    if (pf < 0.97) rep.passionMult = Math.round(pf * 100) / 100;
     const fit = has('design') ? 1.1 : (has('base') || has('depth') ? 1 : (webOnly ? (webGood ? 1.0 : 0.75) : 0.9));
     let teachEnergy = 1 + (S.size >= 28 ? 0.3 : S.size <= 15 ? -0.2 : 0);
 
@@ -543,7 +546,7 @@
         openingId: plan.opening, prev: ctx.lessonIds.slice(), prevId: ctx.lessonIds[ctx.lessonIds.length - 1], uses: uses, techHit: techHit,
         lessonUsed: function (x) { return ctx.lessonIds.indexOf(x) >= 0; } };
       const extraMult = o.mult ? o.mult(c) : 1;
-      let mult = q * fit * repF * (o.topic[w - 1] || 1) * extraMult * (techHit ? 0.5 : 1) * (unprepared ? 0.7 : 1);
+      let mult = q * fit * repF * (o.topic[w - 1] || 1) * extraMult * (techHit ? 0.5 : 1) * (unprepared ? 0.7 : 1) * pf;
       if (slotIndex === 2 && flags.halfSlot) mult *= 0.5;
       const rawBase = {};
       VARS.forEach(function (v) {

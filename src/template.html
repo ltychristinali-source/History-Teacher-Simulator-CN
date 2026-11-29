@@ -443,7 +443,7 @@ function summary(){
   ['i','r'].forEach(v=>{ const d=aft[v]-bef[v]; h+='<div class="line"><span class="mark">▸</span><div>'+E.LABEL[v]+'：'+fmt(bef[v])+' → <b>'+fmt(aft[v])+'</b> '+chips({[v]:r1(d)})+'</div></div>'; });
   h+='<div class="small">知识、思维和现实关联也变化了。你只能知道检查所显示的部分。</div></div>';
   h+='<div class="card"><div class="eyebrow">你自己</div>'+
-    '<div class="line"><span class="mark">▸</span><div>精力 <b>'+fmt(rep.res.energy)+'</b>（'+sgn(rep.resDelta.energy)+'）</div></div>'+
+    (rep.passionMult?'<div class="line"><span class="mark">▸</span><div><b class="fail">热情偏低</b>，课堂效果只发挥了 '+Math.round(rep.passionMult*100)+'%。</div></div>':'')+'<div class="line"><span class="mark">▸</span><div>精力 <b>'+fmt(rep.res.energy)+'</b>（'+sgn(rep.resDelta.energy)+'）</div></div>'+
     '<div class="line"><span class="mark">▸</span><div>热情 <b>'+fmt(rep.res.passion)+'</b>（'+sgn(rep.resDelta.passion)+'）</div></div>'+
     '<div class="line"><span class="mark">▸</span><div>技能 <b>'+fmt(rep.res.skill)+'</b>（'+sgn(rep.resDelta.skill)+'）</div></div>'+
     '<div class="small">本周生活时间块：'+fmt(rep.budget.life)+(rep.budget.overtime?' · 加班：'+fmt(rep.budget.overtime):'')+'</div></div>';

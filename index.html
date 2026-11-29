@@ -737,6 +737,9 @@ table.crit td:last-child{text-align:right;font-variant-numeric:tabular-nums}
     const unprepared = !hasContent;
     const webGood = has('slides_web') ? rnd(S) < 0.5 : null;
     const webOnly = has('slides_web') && !has('base') && !has('depth') && !has('design');
+    // low passion dampens every positive classroom gain: full effect at passion >= 6, down to x0.6 at 0
+    const pf = clamp(0.6 + 0.4 * S.res.passion / 6, 0.6, 1);
+    if (pf < 0.97) rep.passionMult = Math.round(pf * 100) / 100;
     const fit = has('design') ? 1.1 : (has('base') || has('depth') ? 1 : (webOnly ? (webGood ? 1.0 : 0.75) : 0.9));
     let teachEnergy = 1 + (S.size >= 28 ? 0.3 : S.size <= 15 ? -0.2 : 0);
 
@@ -750,7 +753,7 @@ table.crit td:last-child{text-align:right;font-variant-numeric:tabular-nums}
         openingId: plan.opening, prev: ctx.lessonIds.slice(), prevId: ctx.lessonIds[ctx.lessonIds.length - 1], uses: uses, techHit: techHit,
         lessonUsed: function (x) { return ctx.lessonIds.indexOf(x) >= 0; } };
       const extraMult = o.mult ? o.mult(c) : 1;
-      let mult = q * fit * repF * (o.topic[w - 1] || 1) * extraMult * (techHit ? 0.5 : 1) * (unprepared ? 0.7 : 1);
+      let mult = q * fit * repF * (o.topic[w - 1] || 1) * extraMult * (techHit ? 0.5 : 1) * (unprepared ? 0.7 : 1) * pf;
       if (slotIndex === 2 && flags.halfSlot) mult *= 0.5;
       const rawBase = {};
       VARS.forEach(function (v) {
@@ -1307,7 +1310,7 @@ function summary(){
   ['i','r'].forEach(v=>{ const d=aft[v]-bef[v]; h+='<div class="line"><span class="mark">▸</span><div>'+E.LABEL[v]+'：'+fmt(bef[v])+' → <b>'+fmt(aft[v])+'</b> '+chips({[v]:r1(d)})+'</div></div>'; });
   h+='<div class="small">知识、思维和现实关联也变化了。你只能知道检查所显示的部分。</div></div>';
   h+='<div class="card"><div class="eyebrow">你自己</div>'+
-    '<div class="line"><span class="mark">▸</span><div>精力 <b>'+fmt(rep.res.energy)+'</b>（'+sgn(rep.resDelta.energy)+'）</div></div>'+
+    (rep.passionMult?'<div class="line"><span class="mark">▸</span><div><b class="fail">热情偏低</b>，课堂效果只发挥了 '+Math.round(rep.passionMult*100)+'%。</div></div>':'')+'<div class="line"><span class="mark">▸</span><div>精力 <b>'+fmt(rep.res.energy)+'</b>（'+sgn(rep.resDelta.energy)+'）</div></div>'+
     '<div class="line"><span class="mark">▸</span><div>热情 <b>'+fmt(rep.res.passion)+'</b>（'+sgn(rep.resDelta.passion)+'）</div></div>'+
     '<div class="line"><span class="mark">▸</span><div>技能 <b>'+fmt(rep.res.skill)+'</b>（'+sgn(rep.resDelta.skill)+'）</div></div>'+
     '<div class="small">本周生活时间块：'+fmt(rep.budget.life)+(rep.budget.overtime?' · 加班：'+fmt(rep.budget.overtime):'')+'</div></div>';
