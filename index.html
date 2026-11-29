@@ -968,6 +968,16 @@ table.crit td:last-child{text-align:right;font-variant-numeric:tabular-nums}
       pupil: '又好玩，又真的听懂了？这是谁？',
       colleague: '你的秘诀是什么？',
       blind: '也许你只是碰上了一个乖班级。下次换个班试试。' },
+    safe: { name: '特殊结局（安全守护失误 / Safeguarding Slip）', tag: '',
+      mentor: '你在课堂上的投入我都看在眼里，',
+      pupil: '老师走得很突然。我们不太清楚发生了什么。',
+      colleague: '这件事我们谁都不想看到。请把学校的安全守护政策再读一遍。',
+      blind: '学生保护不是风格问题，而是底线。任何时候，先上报，再谈其他。' },
+    retake: { name: '特殊结局（重修 / Back to Pedagogy 101）', tag: '',
+      mentor: '学生的知识或历史思维还没有达到及格线，这次实习不能通过。',
+      pupil: '老师人挺好的。就是考试的时候，我们好像还是没学会。',
+      colleague: '你很努力，但我们都看得出来，课堂上还缺了点东西。',
+      blind: '及格线看的是学生学到了什么，而不是教师做了什么。' },
     out: { name: '特殊结局（累垮 / Out of Battery）', tag: '实习提前结束，请先充电。',
       mentor: '我送你回家。',
       pupil: '老师走了。我们来了个代课老师，还有一张练习单。',
@@ -1007,7 +1017,7 @@ table.crit td:last-child{text-align:right;font-variant-numeric:tabular-nums}
     const blend = styleBlend(S);
     const top = blend[0].key;
     const hex = ev.status === 'passed' && R.energy >= 4.5 && R.passion >= 7.5 && N.k >= 6.5 && N.t >= 5.5 && N.i >= 5 && N.r >= 5.5 && S.overtimeTotal <= 2;
-    const headKey = ev.status === 'ended' ? 'out' : (hex ? 'hex' : top);
+    const headKey = ev.status === 'ended' ? 'out' : (ev.status === 'failed' ? 'safe' : (ev.status === 'notyet' ? 'retake' : (hex ? 'hex' : top)));
     const T = TYPES[headKey];
     const notes = S.notes;
     // blend shown as whole percentages that add to 100
@@ -1015,9 +1025,10 @@ table.crit td:last-child{text-align:right;font-variant-numeric:tabular-nums}
     const bl = blend.slice(0, 3).map(function (b, i) { return { key: b.key, name: TYPES[b.key].name, pct: pcts[i] }; });
 
     // mentor
-    const rating = ev.status === 'ended' ? '实习未完成' : (ev.status === 'failed' ? '不合格' : (hex ? '卓越' : (ev.pass ? '稳健' : '发展中')));
+    const rating = ev.status === 'ended' ? '实习未完成' : (ev.status === 'failed' ? '不合格' : (hex ? '卓越' : (ev.pass ? '稳健' : '不合格')));
     const mentor = [T.mentor];
     if (S.safeFail) mentor[0] += '但是最让我担心的不是你的课，而是你对学生保护事件的处理。这一条不能让步，所以这次实习不能通过。';
+    if (headKey === 'retake') mentor.push('回去把这个单元再备一遍，下次重点看学生到底学会了什么。');
     if (P.unpreparedW > 0) mentor.push('有' + (P.unpreparedW === 1 ? '一节课' : P.unpreparedW + '节课') + '的计划显得单薄，学生都注意到了。');
     if (P.mentorObsPositive > 0) mentor.push('你被听课的那节课是真正的亮点。');
     else if (S.history.some(function (h) { return h.observation === -1; })) mentor.push('被听课的那节课没能展现你最好的一面。听课前要多下功夫准备。');
@@ -1025,7 +1036,7 @@ table.crit td:last-child{text-align:right;font-variant-numeric:tabular-nums}
     else if (P.checks >= 8) mentor.push('你经常检查学生的理解，效果看得出来。');
 
     // pupils (three voices)
-    const lively = headKey === 'hex' || headKey === 'out' ? (N.i >= 5.5 ? '你的课是我这一周里最棒的部分。' : '有些课很好。有些课，我走神了。') : T.pupil;
+    const lively = headKey === 'hex' ? (N.i >= 5.5 ? '你的课是我这一周里最棒的部分。' : '有些课很好。有些课，我走神了。') : T.pupil;
     let quiet;
     if (N.r >= 6) quiet = '这个月我居然大声说了句话。这可是头一回。';
     else if (notes.participation) quiet = '回答问题的永远是那三个人。我一直是隐形的。';
@@ -1078,9 +1089,12 @@ const TZ={
   artiste:{zh:'教学艺术家',en:'Pinterest Teacher',glyph:'艺',quote:'公开课最强王者，最尊重“以学生为中心”教学法之人，如果学生不用参加考试就好了。',bg:'#9b7bff',fg:'#1d0f55'},
   textbook:{zh:'课本搬运工',en:'Human PowerPoint',glyph:'搬',quote:'“同学们，让我们拿出三种颜色的笔，打开课本，第一句，划线——”',bg:'#7c8ba1',fg:'#101820'},
   hex:{zh:'六边形战士',en:'Built Different',glyph:'六',quote:'“你是怎么做到讲课深入浅出、自己还工作和生活平衡（WLB）的？”',bg:'#19c99a',fg:'#02332a'},
+  safe:{zh:'特殊结局（安全守护失误）',en:'Safeguarding Slip',glyph:'线',quote:'学生保护是红线。请重新学习学校的安全守护政策，再回来。',bg:'#7a1f2b',fg:'#ffe9ec'},
+  retake:{zh:'特殊结局（重修）',en:'Back to Pedagogy 101',glyph:'修',quote:'回学校重修《历史教学法》，下学期再来！',bg:'#6b7280',fg:'#f3f4f6'},
   out:{zh:'特殊结局（累垮）',en:'Out of Battery',glyph:'垮',quote:'别人休息你备课，努力的同时不要忘记生活啊！',bg:'#3b4252',fg:'#e8ecf4'}
 };
 
+const SPECIAL={out:1,safe:1,retake:1};
 let ui={screen:'title',S:null,plan:null,rep:null,copied:false,pick:{size:null,trait:null},step:1,maxStep:1,msg:null,play:1,shown:{},_ns:{},modal:null};
 const SAVE_KEY='history-teacher-sim-save-v2';
 function loadSave(){ try{ const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); return d&&d.S&&d.screen&&d.screen!=='title'?d:null; }catch(e){ return null; } }
@@ -1313,7 +1327,7 @@ function pcard(R,S){
   h+='<div class="pc-is">你是：</div><div class="pc-name'+(z.zh.length>6?' long':'')+'">'+esc(z.zh)+'</div>';
   h+='<div class="pc-sub">'+esc(z.en)+'</div>';
   h+='<div class="pc-quote">'+esc(z.quote)+'</div>';
-  h+='<div class="pc-bl">你的教学人格成分：</div><div class="pc-bars">'+R.blend.map(b=>'<div class="pc-bar"><span>'+esc(TZ[b.key].zh)+'</span><span class="tk"><i style="width:'+Math.max(3,b.pct)+'%"></i></span><b>'+b.pct+'%</b></div>').join('')+'</div>';
+  h+=(SPECIAL[k]?'':'<div class="pc-bl">你的教学人格成分：</div><div class="pc-bars">'+R.blend.map(b=>'<div class="pc-bar"><span>'+esc(TZ[b.key].zh)+'</span><span class="tk"><i style="width:'+Math.max(3,b.pct)+'%"></i></span><b>'+b.pct+'%</b></div>').join('')+'</div>');
   h+='<div class="pc-stats"><span>知识 '+fmt(S.cls.k)+'</span><span>思维 '+fmt(S.cls.t)+'</span><span>兴趣 '+fmt(S.cls.i)+'</span><span>融洽度 '+fmt(S.cls.r)+'</span></div>';
   h+='<div class="pc-foot">纳尼中学 · '+esc(E.className(S))+'</div></div>';
   return h;
@@ -1397,8 +1411,8 @@ async function makeImage(){
   y+=size*0.95; x.fillText(z.zh,70,y); y+=36;
   x.font='500 38px '+SANS; y+=56; x.fillText(z.en,70,y);
   y+=22; x.font='44px '+HAND; wrapText(x,z.quote,W-140).slice(0,4).forEach(l=>{ y+=58; x.fillText(l,70,y); });
-  y+=100; x.font='600 26px '+SANS; x.globalAlpha=.75; x.fillText('你的教学人格成分：',70,y); x.globalAlpha=1; y+=52;
-  R.blend.forEach(b=>{ x.font='600 32px '+SANS; x.fillText(TZ[b.key].zh,70,y); x.globalAlpha=.2; x.fillRect(360,y-24,540,16); x.globalAlpha=1; x.fillRect(360,y-24,540*Math.max(3,b.pct)/100,16); x.textAlign='right'; x.font='700 32px '+SANS; x.fillText(b.pct+'%',W-70,y); x.textAlign='left'; y+=56; });
+  if(!SPECIAL[k]){ y+=100; x.font='600 26px '+SANS; x.globalAlpha=.75; x.fillText('你的教学人格成分：',70,y); x.globalAlpha=1; y+=52; }
+  (SPECIAL[k]?[]:R.blend).forEach(b=>{ x.font='600 32px '+SANS; x.fillText(TZ[b.key].zh,70,y); x.globalAlpha=.2; x.fillRect(360,y-24,540,16); x.globalAlpha=1; x.fillRect(360,y-24,540*Math.max(3,b.pct)/100,16); x.textAlign='right'; x.font='700 32px '+SANS; x.fillText(b.pct+'%',W-70,y); x.textAlign='left'; y+=56; });
   y=H-190; x.fillRect(70,y,W-140,6); y+=64;
   x.font='700 32px '+SANS; const stats=['知识 '+fmt(S.cls.k),'思维 '+fmt(S.cls.t),'兴趣 '+fmt(S.cls.i),'融洽度 '+fmt(S.cls.r)];
   stats.forEach((s,i)=>{ x.textAlign=i===0?'left':(i===3?'right':'center'); x.fillText(s,i===0?70:(i===3?W-70:(i===1?W*0.4:W*0.62)),y); }); x.textAlign='left';

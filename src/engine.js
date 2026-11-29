@@ -761,6 +761,16 @@
       pupil: '又好玩，又真的听懂了？这是谁？',
       colleague: '你的秘诀是什么？',
       blind: '也许你只是碰上了一个乖班级。下次换个班试试。' },
+    safe: { name: '特殊结局（安全守护失误 / Safeguarding Slip）', tag: '',
+      mentor: '你在课堂上的投入我都看在眼里，',
+      pupil: '老师走得很突然。我们不太清楚发生了什么。',
+      colleague: '这件事我们谁都不想看到。请把学校的安全守护政策再读一遍。',
+      blind: '学生保护不是风格问题，而是底线。任何时候，先上报，再谈其他。' },
+    retake: { name: '特殊结局（重修 / Back to Pedagogy 101）', tag: '',
+      mentor: '学生的知识或历史思维还没有达到及格线，这次实习不能通过。',
+      pupil: '老师人挺好的。就是考试的时候，我们好像还是没学会。',
+      colleague: '你很努力，但我们都看得出来，课堂上还缺了点东西。',
+      blind: '及格线看的是学生学到了什么，而不是教师做了什么。' },
     out: { name: '特殊结局（累垮 / Out of Battery）', tag: '实习提前结束，请先充电。',
       mentor: '我送你回家。',
       pupil: '老师走了。我们来了个代课老师，还有一张练习单。',
@@ -800,7 +810,7 @@
     const blend = styleBlend(S);
     const top = blend[0].key;
     const hex = ev.status === 'passed' && R.energy >= 4.5 && R.passion >= 7.5 && N.k >= 6.5 && N.t >= 5.5 && N.i >= 5 && N.r >= 5.5 && S.overtimeTotal <= 2;
-    const headKey = ev.status === 'ended' ? 'out' : (hex ? 'hex' : top);
+    const headKey = ev.status === 'ended' ? 'out' : (ev.status === 'failed' ? 'safe' : (ev.status === 'notyet' ? 'retake' : (hex ? 'hex' : top)));
     const T = TYPES[headKey];
     const notes = S.notes;
     // blend shown as whole percentages that add to 100
@@ -808,9 +818,10 @@
     const bl = blend.slice(0, 3).map(function (b, i) { return { key: b.key, name: TYPES[b.key].name, pct: pcts[i] }; });
 
     // mentor
-    const rating = ev.status === 'ended' ? '实习未完成' : (ev.status === 'failed' ? '不合格' : (hex ? '卓越' : (ev.pass ? '稳健' : '发展中')));
+    const rating = ev.status === 'ended' ? '实习未完成' : (ev.status === 'failed' ? '不合格' : (hex ? '卓越' : (ev.pass ? '稳健' : '不合格')));
     const mentor = [T.mentor];
     if (S.safeFail) mentor[0] += '但是最让我担心的不是你的课，而是你对学生保护事件的处理。这一条不能让步，所以这次实习不能通过。';
+    if (headKey === 'retake') mentor.push('回去把这个单元再备一遍，下次重点看学生到底学会了什么。');
     if (P.unpreparedW > 0) mentor.push('有' + (P.unpreparedW === 1 ? '一节课' : P.unpreparedW + '节课') + '的计划显得单薄，学生都注意到了。');
     if (P.mentorObsPositive > 0) mentor.push('你被听课的那节课是真正的亮点。');
     else if (S.history.some(function (h) { return h.observation === -1; })) mentor.push('被听课的那节课没能展现你最好的一面。听课前要多下功夫准备。');
@@ -818,7 +829,7 @@
     else if (P.checks >= 8) mentor.push('你经常检查学生的理解，效果看得出来。');
 
     // pupils (three voices)
-    const lively = headKey === 'hex' || headKey === 'out' ? (N.i >= 5.5 ? '你的课是我这一周里最棒的部分。' : '有些课很好。有些课，我走神了。') : T.pupil;
+    const lively = headKey === 'hex' ? (N.i >= 5.5 ? '你的课是我这一周里最棒的部分。' : '有些课很好。有些课，我走神了。') : T.pupil;
     let quiet;
     if (N.r >= 6) quiet = '这个月我居然大声说了句话。这可是头一回。';
     else if (notes.participation) quiet = '回答问题的永远是那三个人。我一直是隐形的。';
