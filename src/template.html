@@ -185,7 +185,7 @@ table.crit td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .pc-name{margin-top:6px;font:400 clamp(3rem,15vw,4.6rem)/1.05 var(--poster);position:relative;word-break:keep-all}
 .pc-name.long{font-size:clamp(2rem,9vw,3rem)}
 .pc-sub{font:500 .92rem/1.5 var(--sans);margin-top:8px;position:relative}
-.pc-bl{font:600 .78rem var(--sans);opacity:.75;margin-top:14px;position:relative}
+.pc-bl{font:600 .78rem var(--sans);opacity:.75;margin-top:24px;position:relative}
 .pc-quote{text-wrap:pretty;line-break:strict;font-family:var(--hand);font-size:1.2rem;line-height:1.35;margin-top:12px;position:relative}
 .pc-bars{margin-top:14px;position:relative;display:grid;gap:5px}
 .pc-bar{display:grid;grid-template-columns:7.6em 1fr 2.6em;gap:8px;align-items:center;font:600 .78rem var(--sans)}
@@ -544,7 +544,7 @@ async function makeImage(){
   y+=size*0.95; x.fillText(z.zh,70,y); y+=36;
   x.font='500 38px '+SANS; y+=56; x.fillText(z.en,70,y);
   y+=22; x.font='44px '+HAND; wrapText(x,z.quote,W-140).slice(0,4).forEach(l=>{ y+=58; x.fillText(l,70,y); });
-  y+=84; x.font='600 26px '+SANS; x.globalAlpha=.75; x.fillText('你的教学人格成分：',70,y); x.globalAlpha=1; y+=52;
+  y+=100; x.font='600 26px '+SANS; x.globalAlpha=.75; x.fillText('你的教学人格成分：',70,y); x.globalAlpha=1; y+=52;
   R.blend.forEach(b=>{ x.font='600 32px '+SANS; x.fillText(TZ[b.key].zh,70,y); x.globalAlpha=.2; x.fillRect(360,y-24,540,16); x.globalAlpha=1; x.fillRect(360,y-24,540*Math.max(3,b.pct)/100,16); x.textAlign='right'; x.font='700 32px '+SANS; x.fillText(b.pct+'%',W-70,y); x.textAlign='left'; y+=56; });
   y=H-190; x.fillRect(70,y,W-140,6); y+=64;
   x.font='700 32px '+SANS; const stats=['知识 '+fmt(S.cls.k),'思维 '+fmt(S.cls.t),'兴趣 '+fmt(S.cls.i),'融洽度 '+fmt(S.cls.r)];
