@@ -586,7 +586,7 @@ document.addEventListener('click',function(e){
   else if(a==='saveimg'){ makeImage().then(url=>{ ui.modal=url; render(); }).catch(err=>console.log(err)); }
   else if(a==='copy'){
     const R=E.report(S), z=TZ[R.head.key];
-    const txt='历史教师模拟器 · '+E.className(S)+'\n我是：'+z.zh+'（'+z.en+'）\n风格：'+R.blend.map(b=>b.pct+'% '+TZ[b.key].zh).join(' · ')+' · '+(R.status==='passed'?'通过':R.status==='ended'?'提前结束':R.status==='failed'?'未通过':'尚未通过')+'\n'+E.VARS.map(v=>E.LABEL[v]+' '+fmt(S.cls[v])).join(' · ')+'\n精力 '+fmt(S.res.energy)+' · 热情 '+fmt(S.res.passion)+' · 生活时间块 '+fmt(S.lifeTotal);
+    const txt='历史教师模拟器 · '+E.className(S)+'\n我是：'+z.zh+'（'+z.en+'）'+(SPECIAL[R.head.key]?'':'\n风格：'+R.blend.map(b=>b.pct+'% '+TZ[b.key].zh).join(' · '))+'\n结果：'+(R.status==='passed'?'通过':R.status==='ended'?'提前结束':R.status==='failed'?'未通过':'尚未通过')+'\n'+E.VARS.map(v=>E.LABEL[v]+' '+fmt(S.cls[v])).join(' · ')+'\n精力 '+fmt(S.res.energy)+' · 热情 '+fmt(S.res.passion)+' · 生活时间块 '+fmt(S.lifeTotal);
     try{ navigator.clipboard.writeText(txt).then(function(){ ui.copied=true; render(); },function(){}); }catch(err){}
   }
 });
