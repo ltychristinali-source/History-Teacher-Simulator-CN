@@ -182,9 +182,10 @@ table.crit td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .pc-top{display:flex;justify-content:space-between;align-items:center;font:600 .8rem var(--sans);position:relative}
 .pc-stamp{border:2px solid currentColor;border-radius:6px;padding:1px 9px;font-weight:800;transform:rotate(3deg)}
 .pc-is{font:400 1.5rem var(--poster);margin-top:auto;position:relative}
-.pc-name{font:400 clamp(3rem,15vw,4.6rem)/1.05 var(--poster);position:relative;word-break:keep-all}
+.pc-name{margin-top:6px;font:400 clamp(3rem,15vw,4.6rem)/1.05 var(--poster);position:relative;word-break:keep-all}
 .pc-name.long{font-size:clamp(2rem,9vw,3rem)}
 .pc-sub{font:500 .92rem/1.5 var(--sans);margin-top:8px;position:relative}
+.pc-bl{font:600 .78rem var(--sans);opacity:.75;margin-top:14px;position:relative}
 .pc-quote{text-wrap:pretty;line-break:strict;font-family:var(--hand);font-size:1.2rem;line-height:1.35;margin-top:12px;position:relative}
 .pc-bars{margin-top:14px;position:relative;display:grid;gap:5px}
 .pc-bar{display:grid;grid-template-columns:7.6em 1fr 2.6em;gap:8px;align-items:center;font:600 .78rem var(--sans)}
@@ -993,7 +994,7 @@ table.crit td:last-child{text-align:right;font-variant-numeric:tabular-nums}
       slacker: 1.6 * routine + 1.4 * hwNone + 0.6 * hwRecall + 1.0 * (1 - post) + 0.6 * life - 0.7 * ot - 1.4 * acad - 1.2 * design - 1.0 * hwHeavy - 0.2 * prep,
       textbook: 1.4 * routine + 1.5 * hwRecall + 1.4 * lec + 0.5 * post + 0.5 * cmt + 0.5 * Math.min(ot, 1) + 0.15 * prep - 1.0 * design - 1.0 * acad - 1.0 * fun - 0.8 * hwNone,
       idol: 1.7 * fun + 1.5 * design + 1.2 * hwNone + 0.9 * (1 - post) + 0.3 * (N.i - 5) + 0.3 * (N.r - 5) - 1.4 * acad - 1.0 * hwHeavy - 0.6 * ot - 0.8 * lec,
-      grinder: 1.6 * acad + 1.5 * hwHeavy + 0.9 * post + 0.9 * cmt + 0.8 * srcs + 0.7 * Math.min(ot, 1.5) + 0.2 * prep - 1.0 * routine - 0.8 * fun - 0.4 * hwNone - (acad < 0.5 && hwHeavy < 0.5 ? 1.2 : 0),
+      grinder: 2.0 * acad + 1.5 * hwHeavy + 0.9 * post + 0.9 * cmt + 0.8 * srcs + 0.7 * Math.min(ot, 1.5) + 0.2 * prep - 1.0 * routine - 0.8 * fun - 0.4 * hwNone - 0.8 * life - (acad < 0.5 ? 2.5 : 0),
       artiste: 1.0 * design + 1.0 * fun + 0.5 * acad + 0.6 * (P.hw.project / n) + 0.4 * hwHeavy + 0.5 * (P.variety / 8) - 0.5 * routine - 0.5 * lec + 0.7 * (N.t - 5) + 0.25 * (N.i - 5) - (N.t < 4.5 ? 1.5 : 0)
     };
     let sum = 0; const d = {};
@@ -1312,7 +1313,7 @@ function pcard(R,S){
   h+='<div class="pc-is">你是：</div><div class="pc-name'+(z.zh.length>6?' long':'')+'">'+esc(z.zh)+'</div>';
   h+='<div class="pc-sub">'+esc(z.en)+'</div>';
   h+='<div class="pc-quote">'+esc(z.quote)+'</div>';
-  h+='<div class="pc-bars">'+R.blend.map(b=>'<div class="pc-bar"><span>'+esc(TZ[b.key].zh)+'</span><span class="tk"><i style="width:'+Math.max(3,b.pct)+'%"></i></span><b>'+b.pct+'%</b></div>').join('')+'</div>';
+  h+='<div class="pc-bl">你的教学人格成分：</div><div class="pc-bars">'+R.blend.map(b=>'<div class="pc-bar"><span>'+esc(TZ[b.key].zh)+'</span><span class="tk"><i style="width:'+Math.max(3,b.pct)+'%"></i></span><b>'+b.pct+'%</b></div>').join('')+'</div>';
   h+='<div class="pc-stats"><span>知识 '+fmt(S.cls.k)+'</span><span>思维 '+fmt(S.cls.t)+'</span><span>兴趣 '+fmt(S.cls.i)+'</span><span>融洽度 '+fmt(S.cls.r)+'</span></div>';
   h+='<div class="pc-foot">纳尼中学 · '+esc(E.className(S))+'</div></div>';
   return h;
@@ -1391,12 +1392,12 @@ async function makeImage(){
   const status=R.status==='passed'?'通过':R.status==='ended'?'未完成':R.status==='failed'?'未通过':'尚未通过';
   x.font='800 34px '+SANS; x.textAlign='right'; x.fillText(status,W-70,120); x.textAlign='left';
   let y=420;
-  x.font='64px '+POS; x.fillText('你是：',70,y); y+=30;
+  x.font='64px '+POS; x.fillText('你是：',70,y); y+=38;
   let size=210; x.font=size+'px '+POS; while(x.measureText(z.zh).width>W-140&&size>70){ size-=6; x.font=size+'px '+POS; }
   y+=size*0.95; x.fillText(z.zh,70,y); y+=36;
   x.font='500 38px '+SANS; y+=56; x.fillText(z.en,70,y);
   y+=22; x.font='44px '+HAND; wrapText(x,z.quote,W-140).slice(0,4).forEach(l=>{ y+=58; x.fillText(l,70,y); });
-  y+=70;
+  y+=84; x.font='600 26px '+SANS; x.globalAlpha=.75; x.fillText('你的教学人格成分：',70,y); x.globalAlpha=1; y+=52;
   R.blend.forEach(b=>{ x.font='600 32px '+SANS; x.fillText(TZ[b.key].zh,70,y); x.globalAlpha=.2; x.fillRect(360,y-24,540,16); x.globalAlpha=1; x.fillRect(360,y-24,540*Math.max(3,b.pct)/100,16); x.textAlign='right'; x.font='700 32px '+SANS; x.fillText(b.pct+'%',W-70,y); x.textAlign='left'; y+=56; });
   y=H-190; x.fillRect(70,y,W-140,6); y+=64;
   x.font='700 32px '+SANS; const stats=['知识 '+fmt(S.cls.k),'思维 '+fmt(S.cls.t),'兴趣 '+fmt(S.cls.i),'融洽度 '+fmt(S.cls.r)];
