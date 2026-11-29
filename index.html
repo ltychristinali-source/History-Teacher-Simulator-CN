@@ -1004,7 +1004,7 @@ table.crit td:last-child{text-align:right;font-variant-numeric:tabular-nums}
       slacker: 1.6 * routine + 1.4 * hwNone + 0.6 * hwRecall + 1.0 * (1 - post) + 0.6 * life - 0.7 * ot - 1.4 * acad - 1.2 * design - 1.0 * hwHeavy - 0.2 * prep,
       textbook: 1.4 * routine + 1.5 * hwRecall + 1.4 * lec + 0.5 * post + 0.5 * cmt + 0.5 * Math.min(ot, 1) + 0.15 * prep - 1.0 * design - 1.0 * acad - 1.0 * fun - 0.8 * hwNone,
       idol: 1.7 * fun + 1.5 * design + 1.2 * hwNone + 0.9 * (1 - post) + 0.3 * (N.i - 5) + 0.3 * (N.r - 5) - 1.4 * acad - 1.0 * hwHeavy - 0.6 * ot - 0.8 * lec,
-      grinder: 2.2 * (P.depthW + 0.4 * P.sourcesW) / n + 1.5 * hwHeavy + 0.9 * post + 0.9 * cmt + 0.8 * srcs + 0.7 * Math.min(ot, 1.5) + 0.2 * prep - 1.0 * routine - 0.8 * fun - 0.4 * hwNone - 0.8 * life - (P.sourcesW < n && P.depthW < 2 ? 6 : 0),
+      grinder: 2.2 * (P.depthW + 0.4 * P.sourcesW) / n + 1.5 * hwHeavy + 0.9 * post + 0.9 * cmt + 0.8 * srcs + 0.7 * Math.min(ot, 1.5) + 0.2 * prep - 1.0 * routine - 0.8 * fun - 0.4 * hwNone - 0.8 * life - ((P.sourcesW < n && P.depthW < 2) || P.hw.none > 2 || P.post < 1 ? 6 : 0),
       artiste: 1.0 * design + 1.0 * fun + 0.5 * acad + 0.6 * (P.hw.project / n) + 0.4 * hwHeavy + 0.5 * (P.variety / 8) - 0.5 * routine - 0.5 * lec + 0.7 * (N.t - 5) + 0.25 * (N.i - 5) - (N.t < 4.5 ? 1.5 : 0) - (P.designW < 2 ? 4 : 0)
     };
     let sum = 0; const d = {};
