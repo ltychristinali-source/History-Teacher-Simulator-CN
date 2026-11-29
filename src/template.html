@@ -185,7 +185,7 @@ table.crit td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .pc-name{font:400 clamp(3rem,15vw,4.6rem)/1.05 var(--poster);position:relative;word-break:keep-all}
 .pc-name.long{font-size:clamp(2rem,9vw,3rem)}
 .pc-sub{font:500 .92rem/1.5 var(--sans);margin-top:8px;position:relative}
-.pc-quote{font-family:var(--hand);font-size:1.2rem;line-height:1.35;margin-top:12px;position:relative}
+.pc-quote{text-wrap:pretty;line-break:strict;font-family:var(--hand);font-size:1.2rem;line-height:1.35;margin-top:12px;position:relative}
 .pc-bars{margin-top:14px;position:relative;display:grid;gap:5px}
 .pc-bar{display:grid;grid-template-columns:7.6em 1fr 2.6em;gap:8px;align-items:center;font:600 .78rem var(--sans)}
 .pc-bar .tk{height:8px;border-radius:99px;background:color-mix(in srgb,currentColor 20%,transparent);overflow:hidden}
@@ -218,13 +218,13 @@ const sgn=x=>(x>0?'+':'')+fmt(x);
 const PROMPTS={};
 /* 人格卡：中文名、英文名、背景大字、主题色（每种人格一个主色） */
 const TZ={
-  slacker:{zh:'摸鱼大师',en:'Clock-Out Champ',glyph:'摸',bg:'#38bdf8',fg:'#04283a'},
-  idol:{zh:'偶像练习生',en:'Pupil Magnet',glyph:'偶',bg:'#ff5fa2',fg:'#3d0720'},
-  grinder:{zh:'卷王',en:'Grindset Goblin',glyph:'卷',bg:'#ff8a1f',fg:'#3d2000'},
-  artiste:{zh:'教学艺术家',en:'Pinterest Teacher',glyph:'艺',bg:'#9b7bff',fg:'#1d0f55'},
-  textbook:{zh:'课本搬运工',en:'Human PowerPoint',glyph:'搬',bg:'#7c8ba1',fg:'#101820'},
-  hex:{zh:'六边形战士',en:'Built Different',glyph:'六',bg:'#19c99a',fg:'#02332a'},
-  out:{zh:'特殊结局（累垮）',en:'Out of Battery',glyph:'垮',bg:'#3b4252',fg:'#e8ecf4'}
+  slacker:{zh:'摸鱼大师',en:'Clock-Out Champ',glyph:'摸',quote:'老实交代，你是不是比学生更期待放假？',bg:'#38bdf8',fg:'#04283a'},
+  idol:{zh:'偶像练习生',en:'Pupil Magnet',glyph:'偶',quote:'教室里全是粉丝，学生非常爱你，但看重学业的领导和家长可能不会。',bg:'#ff5fa2',fg:'#3d0720'},
+  grinder:{zh:'卷王',en:'Grindset Goblin',glyph:'卷',quote:'向奋斗者致敬！但有时学生未必值得这样深度的课堂与你的这份付出。',bg:'#ff8a1f',fg:'#3d2000'},
+  artiste:{zh:'教学艺术家',en:'Pinterest Teacher',glyph:'艺',quote:'公开课最强王者，最尊重“以学生为中心”教学法之人，如果学生不用参加考试就好了。',bg:'#9b7bff',fg:'#1d0f55'},
+  textbook:{zh:'课本搬运工',en:'Human PowerPoint',glyph:'搬',quote:'“同学们，让我们拿出三种颜色的笔，打开课本，第一句，划线——”',bg:'#7c8ba1',fg:'#101820'},
+  hex:{zh:'六边形战士',en:'Built Different',glyph:'六',quote:'“你是怎么做到讲课深入浅出、自己还工作和生活平衡（WLB）的？”',bg:'#19c99a',fg:'#02332a'},
+  out:{zh:'特殊结局（累垮）',en:'Out of Battery',glyph:'垮',quote:'别人休息你备课，努力的同时不要忘记生活啊！',bg:'#3b4252',fg:'#e8ecf4'}
 };
 
 let ui={screen:'title',S:null,plan:null,rep:null,copied:false,pick:{size:null,trait:null},step:1,maxStep:1,msg:null,play:1,shown:{},_ns:{},modal:null};
@@ -457,8 +457,8 @@ function pcard(R,S){
   let h='<div class="pcard" id="pcard" style="background:'+z.bg+';color:'+z.fg+'"><div class="pc-glyph" aria-hidden="true">'+z.glyph+'</div>';
   h+='<div class="pc-top"><span>历史教师模拟器 · 实习报告</span><span class="pc-stamp">'+status+'</span></div>';
   h+='<div class="pc-is">你是：</div><div class="pc-name'+(z.zh.length>6?' long':'')+'">'+esc(z.zh)+'</div>';
-  h+='<div class="pc-sub">'+esc(z.en)+'。'+esc(T.tag)+'</div>';
-  h+='<div class="pc-quote">“'+esc(R.mentor[0])+'”</div>';
+  h+='<div class="pc-sub">'+esc(z.en)+'</div>';
+  h+='<div class="pc-quote">'+esc(z.quote)+'</div>';
   h+='<div class="pc-bars">'+R.blend.map(b=>'<div class="pc-bar"><span>'+esc(TZ[b.key].zh)+'</span><span class="tk"><i style="width:'+Math.max(3,b.pct)+'%"></i></span><b>'+b.pct+'%</b></div>').join('')+'</div>';
   h+='<div class="pc-stats"><span>知识 '+fmt(S.cls.k)+'</span><span>思维 '+fmt(S.cls.t)+'</span><span>兴趣 '+fmt(S.cls.i)+'</span><span>融洽度 '+fmt(S.cls.r)+'</span></div>';
   h+='<div class="pc-foot">纳尼中学 · '+esc(E.className(S))+'</div></div>';
@@ -537,13 +537,13 @@ async function makeImage(){
   x.font='600 32px '+SANS; x.fillText('历史教师模拟器 · 实习报告',70,120);
   const status=R.status==='passed'?'通过':R.status==='ended'?'未完成':'尚未通过';
   x.font='800 34px '+SANS; x.textAlign='right'; x.fillText(status,W-70,120); x.textAlign='left';
-  let y=470;
+  let y=420;
   x.font='64px '+POS; x.fillText('你是：',70,y); y+=30;
   let size=210; x.font=size+'px '+POS; while(x.measureText(z.zh).width>W-140&&size>70){ size-=6; x.font=size+'px '+POS; }
   y+=size*0.95; x.fillText(z.zh,70,y); y+=36;
-  x.font='500 36px '+SANS; wrapText(x,z.en+'。'+T.tag,W-140).forEach(l=>{ y+=52; x.fillText(l,70,y); });
-  y+=34; x.font='46px '+HAND; wrapText(x,'“'+R.mentor[0]+'”',W-140).slice(0,3).forEach(l=>{ y+=62; x.fillText(l,70,y); });
-  y+=96;
+  x.font='500 38px '+SANS; y+=56; x.fillText(z.en,70,y);
+  y+=22; x.font='44px '+HAND; wrapText(x,z.quote,W-140).slice(0,4).forEach(l=>{ y+=58; x.fillText(l,70,y); });
+  y+=70;
   R.blend.forEach(b=>{ x.font='600 32px '+SANS; x.fillText(TZ[b.key].zh,70,y); x.globalAlpha=.2; x.fillRect(360,y-24,540,16); x.globalAlpha=1; x.fillRect(360,y-24,540*Math.max(3,b.pct)/100,16); x.textAlign='right'; x.font='700 32px '+SANS; x.fillText(b.pct+'%',W-70,y); x.textAlign='left'; y+=56; });
   y=H-190; x.fillRect(70,y,W-140,6); y+=64;
   x.font='700 32px '+SANS; const stats=['知识 '+fmt(S.cls.k),'思维 '+fmt(S.cls.t),'兴趣 '+fmt(S.cls.i),'融洽度 '+fmt(S.cls.r)];

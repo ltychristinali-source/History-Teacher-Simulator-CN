@@ -22,6 +22,8 @@
 | `src/engine.js` | 规则、选项、事件、班级数据、教师类型与报告 |
 | `src/template.html` | 界面与样式 |
 | `build.py` | 把引擎合并进模板，生成 `index.html` |
+| `tools/simulate.js` | 蒙特卡洛模拟脚本：`node tools/simulate.js` 输出各玩法的结局概率 |
+| `docs/simulation-report.md` | 结局概率模拟报告与发现的问题 |
 
 ## 本地运行与构建
 
